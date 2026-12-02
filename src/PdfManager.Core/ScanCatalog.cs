@@ -133,7 +133,7 @@ public sealed partial class ScanCatalog
             var (front, back) = first.Length > second.Length ? (first, second) : (second, first);
             if (front.Length > back.Length && front.PageCount > back.PageCount &&
                 TryReadScannerTime(front, out var frontTime) && TryReadScannerTime(back, out var backTime) &&
-                backTime - frontTime == TimeSpan.FromMinutes(1))
+                backTime > frontTime)
             {
                 return [new ScanPair(front, back, false)];
             }

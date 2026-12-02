@@ -16,7 +16,7 @@ The clinic needed the inbox watched from Windows startup, automatic updates in t
 
 1. Configure the scanner to write both passes as separate PDF files directly into the installed inbox. Each pass needs its own filename. If the scanner overwrites a file, the previous scan cannot be reconstructed.
 2. Open PDF Manager from the Windows notification area. Once the service detects a finished scan, the open editor updates automatically. If another pair arrives while you are arranging pages, your current selection and page order stay in place.
-3. If the inbox contains just two PDFs named one minute apart (for example `202601151030.pdf` and `202601151031.pdf`), the editor loads both automatically when the earlier scan has more pages and bytes. You can copy them in either order. The editor also recognizes pairs such as `Case-A.pdf` and `Case-A (1).pdf`, or `Case-A_001.pdf` and `Case-A_002.pdf`. Verify the patient and cover page before saving. If the order is ambiguous, select both scans manually.
+3. Work with one patient record at a time. If the inbox contains just two PDFs named with scan dates and times (for example `202601151030.pdf` and `202601151031.pdf`), the editor loads both automatically when the earlier scan has more pages and bytes. You can copy them in either order. The editor also recognizes pairs such as `Case-A.pdf` and `Case-A (1).pdf`, or `Case-A_001.pdf` and `Case-A_002.pdf`. Verify the patient and cover page before saving. If the order is ambiguous, select both scans manually.
 4. Review the larger PDF first and the second pass at the end. Drag a reverse page into the gap after its matching front. A translucent copy of the thumbnail follows the pointer, and a blue line shows where it will land. The left and right halves of a thumbnail also let you insert before or after that page. When size and file creation order disagree, confirm or change which file goes first.
 5. Check **Final filename (.pdf)** against the identity card on the first page of the front scan. The editor suggests the given names followed by the surnames. You can correct the suggestion or enter the name yourself if the copy is unclear.
 6. Choose **Publish final PDF**. The completed file goes in `Finalizados`. If that name is already in use, the next file gets a numeric suffix. Its two source PDFs are then moved into `Procesados`. These subfolders are excluded from discovery. Closing the review window leaves the service active.
@@ -25,7 +25,7 @@ The clinic needed the inbox watched from Windows startup, automatic updates in t
 
 For a trial with two fictitious scans, extract the release ZIP, open **Setup.exe**, and choose **Try with samples**. For the scanner workstation, use the MSI above.
 
-For development, install the .NET 10 SDK and run:
+Install the .NET 10 SDK for development. Packaging also requires the Visual Studio x64 C++ build tools and their redistributable files. Run the following commands from the project root.
 
 ```powershell
 dotnet test PdfManager.slnx

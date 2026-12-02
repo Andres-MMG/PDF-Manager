@@ -26,6 +26,7 @@ foreach ($component in 'Service', 'Desktop') {
         throw "$component is missing its private .NET runtime."
     }
 }
+& (Join-Path $PSScriptRoot 'setup\Copy-OcrRuntime.ps1') -DesktopDirectory (Join-Path $package 'desktop')
 $setup = Join-Path $package 'Setup.exe'
 $manifest = Join-Path $PSScriptRoot 'setup\app.manifest'
 & $compiler /nologo /target:winexe /platform:x64 /optimize+ "/out:$setup" "/win32manifest:$manifest" /r:System.Windows.Forms.dll /r:System.Drawing.dll (Join-Path $PSScriptRoot 'setup\Setup.cs')

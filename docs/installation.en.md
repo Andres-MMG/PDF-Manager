@@ -36,7 +36,7 @@ The service is a boot-started `LocalService` process. The desktop executable run
 - An administrator installs or uninstalls the service.
 - A dedicated NTFS inbox. Do not use a drive root, shared user folder, or network path.
 - The scanner writes only to that inbox. PDF Manager waits for the core catalog's two-second file-settling rule before accepting a scan.
-- For image-only identity cards, name suggestions use a locally installed Windows OCR language. Spanish is preferred. The operator can enter a name manually if OCR is unavailable or the scan is unclear. The editor reads only page one of the front scan for this suggestion.
+- The editor reads the identity card on the first page of the front scan locally. It uses Windows OCR for photocopies and prefers Spanish when available. For cards with a machine-readable zone, the included Tesseract engine and Spanish model can cross-check the printed name against that zone. Review the suggested filename before saving. If the field is empty, enter the name manually.
 
 ## Try on this PC
 

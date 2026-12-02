@@ -8,5 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../PdfManager.Core/PdfManager.Core.csproj" />
+    <PackageReference Include="Tesseract" Version="5.2.0" />
+    <None Update="OcrModels/spa.traineddata" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

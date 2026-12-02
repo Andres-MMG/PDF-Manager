@@ -6,6 +6,28 @@ namespace PdfManager.Core;
 
 public static partial class ChileanIdName
 {
+    public static string? ConfirmPrintedName(string machineLine, string firstSurname, string secondSurname, string names)
+    {
+        if (!IsNamePart(firstSurname) || !IsNamePart(secondSurname) || !IsNamePart(names)) return null;
+
+        // The TD1 name line has 30 positions, including padding, and can cut the last given name short.
+        string Encode(string field) => RemoveDiacritics(field).ToUpperInvariant().Replace(' ', '<');
+        string surnamePrefix = $"{Encode(firstSurname)}<{Encode(secondSurname)}<<";
+        string printed = surnamePrefix + Encode(names);
+        if (machineLine.Length != 30 || surnamePrefix.Length >= 29) return null;
+        string expected = printed.PadRight(30, '<')[..30];
+        int separatorErrors = 0;
+        for (int i = 0; i < 30; i++)
+        {
+            if (expected[i] == machineLine[i]) continue;
+            // A single misread filler between printed given names is harmless when every visible letter agrees.
+            if (i <= surnamePrefix.Length || i >= printed.Length - 1 || expected[i] != '<' ||
+                machineLine[i] is < 'A' or > 'Z' || ++separatorErrors > 1) return null;
+        }
+        if (printed.Length > 30 && printed.LastIndexOf('<') >= 28) return null;
+        return $"{names} {firstSurname} {secondSurname}";
+    }
+
     public static string? TryExtract(string? text)
     {
         if (string.IsNullOrWhiteSpace(text)) return null;
@@ -15,7 +37,7 @@ public static partial class ChileanIdName
             .Select(CollapseWhitespace)
             .Where(static line => line.Length > 0)
             .ToArray();
-        if (!lines.Any(IsIdentityCardHeading)) return null;
+        if (!IsIdentityCardHeading(string.Join(' ', lines))) return null;
 
         string? givenNames = FindUniqueField(lines, NamesLabel());
         string? combinedSurnames = FindUniqueField(lines, SurnamesLabel());

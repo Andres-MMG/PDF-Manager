@@ -33,14 +33,14 @@ Para pasar de la prueba al uso con el escáner, instala el MSI enlazado al princ
 
 1. Configura el escáner para guardar ambas pasadas como archivos distintos en la misma carpeta de entrada, por ejemplo `Ficha-123.pdf` y `Ficha-123 (1).pdf`. Si la segunda pasada sobrescribe la primera, se pierde el primer escaneo.
 2. Abre el editor desde el icono del área de notificación de Windows. Los PDF aparecen automáticamente cuando termina la copia. Si llegan otros escaneos mientras ordenas una ficha, el editor conserva la selección y el orden que ya tienes.
-3. Si solo hay dos PDF y sus nombres indican minutos consecutivos (por ejemplo, `202601151030.pdf` y `202601151031.pdf`), el editor los carga automáticamente cuando la primera pasada tiene más páginas y pesa más. Puedes copiarlos en cualquier orden. El editor también reconoce sufijos como `Ficha-123_001.pdf` y `Ficha-123_002.pdf`. Comprueba que ambas pasadas correspondan al mismo paciente. Si el orden es ambiguo, selecciona **Front scan** (frentes) y **Reverse scan** (reversos).
+3. Trabaja con una ficha a la vez. Si solo hay dos PDF y sus nombres indican la fecha y hora del escaneo (por ejemplo, `202601151030.pdf` y `202601151031.pdf`), el editor los carga automáticamente cuando la primera pasada tiene más páginas y pesa más. Puedes copiarlos en cualquier orden. El editor también reconoce sufijos como `Ficha-123_001.pdf` y `Ficha-123_002.pdf`. Comprueba que ambas pasadas correspondan al mismo paciente. Si el orden es ambiguo, selecciona **Front scan** (frentes) y **Reverse scan** (reversos).
 4. Arrastra cada reverso. Una miniatura semitransparente sigue el cursor y la línea azul indica la posición final. Puedes soltar la página en el espacio entre dos hojas o en la mitad izquierda o derecha de una miniatura para insertarla antes o después.
 5. Revisa **Final filename (.pdf)**. El editor intenta leer los nombres y apellidos de la cédula de identidad chilena en la primera página del escaneo de frentes. Si la copia es poco legible, puedes corregir o escribir el nombre.
 6. Pulsa **Publish final PDF**. Si ya existe una ficha con ese nombre, el programa añade un número al nuevo archivo. El servicio vigila la carpeta de entrada aunque cierres la ventana del editor.
 
 ## Compilar y crear el paquete
 
-En Windows de 64 bits, instala el SDK de .NET 10 y ejecuta estos comandos desde la raíz del proyecto.
+En Windows de 64 bits, instala el SDK de .NET 10. Para crear el paquete, instala también las herramientas de C++ x64 de Visual Studio con los redistribuibles. Ejecuta estos comandos desde la raíz del proyecto.
 
 ```powershell
 dotnet test PdfManager.slnx

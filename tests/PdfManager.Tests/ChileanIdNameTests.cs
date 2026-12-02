@@ -5,6 +5,24 @@ namespace PdfManager.Tests;
 public sealed class ChileanIdNameTests
 {
     [Fact]
+    public void TryExtract_RecognizesACardHeadingPrintedAcrossTwoLines()
+    {
+        const string text = "CÉDULA DE\nIDENTIDAD\nAPELLIDOS\nEjemplo\nPrueba\nNOMBRES\nAlba Luz\nNACIONALIDAD\nCHILENA";
+
+        Assert.Equal("Alba Luz Ejemplo Prueba", ChileanIdName.TryExtract(text));
+    }
+
+    [Theory]
+    [InlineData("ALBA ESTRELLA", "EJEMPLO<PRUEBA<<ALBA<ESTRELLA<", "ALBA ESTRELLA EJEMPLO PRUEBA")]
+    [InlineData("ALEJANDRA ESTRELLA", "EJEMPLO<PRUEBA<<ALEJANDRA<ESTR", "ALEJANDRA ESTRELLA EJEMPLO PRUEBA")]
+    [InlineData("ALEJANDRA ESTRELLA", "EJEMPLO<PRUEBA<<ALEJANDRALESTR", "ALEJANDRA ESTRELLA EJEMPLO PRUEBA")]
+    [InlineData("ALEJANDRA ESTRELLA", "EJEMPLO<PRUEBA<<ALEJANDRA<ESTX", null)]
+    public void ConfirmPrintedName_ChecksTheCompleteOrTruncatedMachineLine(string names, string machineLine, string? expected)
+    {
+        Assert.Equal(expected, ChileanIdName.ConfirmPrintedName(machineLine, "EJEMPLO", "PRUEBA", names));
+    }
+
+    [Fact]
     public void TryExtract_ReturnsNamesAndSurnamesFromChileanIdLabels()
     {
         const string text = "REPUBLICA DE CHILE\nCEDULA DE IDENTIDAD\nNOMBRES\nMaría José\nAPELLIDOS\nGonzález Fuentes\nRUN 12.345.678-9";

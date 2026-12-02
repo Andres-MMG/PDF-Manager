@@ -72,12 +72,14 @@ public sealed class ScanCatalogTests
     }
 
     [Fact]
-    public void TimestampPairingRequiresAnUnambiguousMinuteAndConsistentSizeAndPageCount()
+    public void TimestampPairingRequiresTwoOrderedScansWithConsistentSizeAndPageCount()
     {
         var front = new ScanFile("202611302359.pdf", 2000, 2, 2, "front", 8);
         var back = new ScanFile("202612010000.pdf", 500, 1, 1, "back", 2);
         Assert.Equal(new ScanPair(front, back, false), Assert.Single(ScanCatalog.SuggestPairs([back, front])));
-        Assert.Empty(ScanCatalog.SuggestPairs([front, back with { Name = "202612010005.pdf" }]));
+        var laterBack = back with { Name = "202612010005.pdf" };
+        Assert.Equal(new ScanPair(front, laterBack, false), Assert.Single(ScanCatalog.SuggestPairs([laterBack, front])));
+        Assert.Empty(ScanCatalog.SuggestPairs([front, back with { Name = "202611302350.pdf" }]));
         Assert.Empty(ScanCatalog.SuggestPairs([front with { Name = "202611312359.pdf" }, back]));
         Assert.Empty(ScanCatalog.SuggestPairs([front, back with { PageCount = 8 }]));
         Assert.Empty(ScanCatalog.SuggestPairs([front, back with { Length = 2500 }]));

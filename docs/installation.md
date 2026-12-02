@@ -39,7 +39,7 @@ Extrae el ZIP completo y abre `PdfManager\Setup.exe` desde la sesión de Windows
 - La instalación y la desinstalación del servicio requieren permisos de administrador.
 - Dedica una carpeta local en un volumen NTFS a los PDF de entrada. Elige una carpeta distinta de la raíz del disco, de los directorios de usuario compartidos y de las rutas de red.
 - Configura el escáner para escribir cada pasada con un nombre distinto directamente en esa carpeta. El servicio espera a que el archivo lleve al menos dos segundos sin cambios antes de aceptarlo.
-- Para leer una cédula escaneada como imagen, el editor usa el reconocimiento óptico de caracteres (OCR) de Windows. Da preferencia al español entre los idiomas instalados. Si el equipo carece de OCR o la copia resulta ilegible, puedes escribir el nombre. El reconocimiento para sugerir el nombre se limita a la primera página del escaneo de frentes.
+- El editor lee la cédula de la primera página de los frentes en el equipo. Si necesita reconocer una fotocopia, usa el OCR de Windows y da preferencia al español. Para las cédulas con banda de lectura mecánica, también incluye Tesseract y un modelo de español que ayudan a contrastar los campos impresos con esa banda. Revisa el nombre sugerido antes de guardar. Si el campo queda vacío, puedes escribirlo.
 
 Conserva juntos los archivos extraídos del ZIP.
 

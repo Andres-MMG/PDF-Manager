@@ -18,3 +18,7 @@ https://github.com/dotnet/runtime
 
 Windows SDK .NET projections. Copyright Microsoft Corporation.
 https://aka.ms/WinSDKLicenseURL
+
+Tesseract, Leptonica and Spanish recognition data. See Tesseract.txt.
+Microsoft Visual C++ Runtime. Distributed under the Microsoft Visual Studio license terms.
+https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files
