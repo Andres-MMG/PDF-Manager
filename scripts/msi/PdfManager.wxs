@@ -20,12 +20,12 @@
 
     <Component Id="ServiceExecutable" Directory="ServiceFolder" Bitness="always64">
       <File Id="ServiceExe" Source="!(bindpath.PackageRoot)\service\PdfManager.Service.exe" KeyPath="yes" />
-      <ServiceInstall Id="InstallPdfManagerService" Name="PdfManager" DisplayName="PDF Manager" Description="Vigila la carpeta de escaneos y publica documentos PDF." Start="auto" Type="ownProcess" ErrorControl="normal" Account="NT AUTHORITY\LocalService" Arguments='--inbox &quot;[WindowsVolume]EscanerPDF&quot;' Vital="yes" />
+      <ServiceInstall Id="InstallPdfManagerService" Name="PdfManager" DisplayName="PDF Manager" Description="Vigila la carpeta de escaneos y publica documentos PDF." Start="auto" Type="ownProcess" ErrorControl="normal" Account="NT AUTHORITY\LocalService" Arguments="--installed" Vital="yes" />
       <ServiceControl Id="ControlPdfManagerService" Name="PdfManager" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
     </Component>
     <Component Id="DesktopExecutable" Directory="DesktopPayloadFolder" Bitness="always64">
       <File Id="DesktopExe" Source="!(bindpath.PackageRoot)\desktop\PdfManager.Desktop.exe" KeyPath="yes">
-        <Shortcut Id="OpenPdfManager" Directory="PdfManagerProgramsFolder" Name="Abrir PDF Manager" Description="Revisar y editar documentos escaneados" Advertise="yes" Arguments='--inbox &quot;[WindowsVolume]EscanerPDF&quot;' WorkingDirectory="InstallRoot" />
+        <Shortcut Id="OpenPdfManager" Directory="PdfManagerProgramsFolder" Name="Abrir PDF Manager" Description="Revisar y editar documentos escaneados" Advertise="yes" Arguments="--installed" WorkingDirectory="InstallRoot" />
       </File>
       <RemoveFolder Id="RemovePdfManagerProgramsFolder" Directory="PdfManagerProgramsFolder" On="uninstall" />
     </Component>

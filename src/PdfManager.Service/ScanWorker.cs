@@ -4,7 +4,7 @@ using PdfManager.Core;
 
 namespace PdfManager.Service;
 
-public sealed class ScanWorker(ScanWorkspace workspace, ILogger<ScanWorker> logger) : BackgroundService
+public sealed class ScanWorker(ScannerFolderSettings settings, ILogger<ScanWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(5);
 
@@ -12,8 +12,13 @@ public sealed class ScanWorker(ScanWorkspace workspace, ILogger<ScanWorker> logg
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            RecoverPublications();
-            RefreshCatalog();
+            try
+            {
+                var workspace = settings.Read(forMonitoring: true);
+                RecoverPublications(workspace);
+                RefreshCatalog(workspace);
+            }
+            catch (Exception) { logger.LogError("No se pudo leer la configuración del escáner. Se volverá a intentar."); }
 
             try
             {
@@ -26,7 +31,7 @@ public sealed class ScanWorker(ScanWorkspace workspace, ILogger<ScanWorker> logg
         }
     }
 
-    private void RecoverPublications()
+    private void RecoverPublications(ScanWorkspace workspace)
     {
         try
         {
@@ -39,7 +44,7 @@ public sealed class ScanWorker(ScanWorkspace workspace, ILogger<ScanWorker> logg
         }
     }
 
-    private void RefreshCatalog()
+    private void RefreshCatalog(ScanWorkspace workspace)
     {
         try
         {

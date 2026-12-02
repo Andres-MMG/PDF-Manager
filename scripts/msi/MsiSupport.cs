@@ -457,7 +457,7 @@ internal static class MsiSupport
 
         ProcessStartInfo startInfo = new ProcessStartInfo();
         startInfo.FileName = executable;
-        startInfo.Arguments = "--tray --inbox \"" + GetInboxPath() + "\"";
+        startInfo.Arguments = "--tray --installed";
         startInfo.WorkingDirectory = Path.GetDirectoryName(executable);
         startInfo.UseShellExecute = false;
         Process.Start(startInfo);

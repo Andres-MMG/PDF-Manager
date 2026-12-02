@@ -5,6 +5,17 @@ using PdfManager.Core;
 using PdfManager.Service;
 using System.Runtime.Versioning;
 
+if (args.Length > 0 && args[0].Equals("--set-machine-inbox", StringComparison.OrdinalIgnoreCase))
+{
+    if (args.Length != 3 || !OperatingSystem.IsWindows()) return 1;
+    try
+    {
+        ScannerFolderSettings.SetMachineInbox(args[1], args[2]);
+        return 0;
+    }
+    catch { return 1; }
+}
+
 if (args.Any(argument => argument.Equals("--once", StringComparison.OrdinalIgnoreCase)))
 {
     return await ScanOnceAsync(args);
@@ -23,7 +34,8 @@ else if (OperatingSystem.IsWindows())
 }
 
 builder.Services.AddWindowsService(options => options.ServiceName = "PdfManager");
-builder.Services.AddSingleton(_ => ScanWorkspace.FromArguments(args));
+builder.Services.AddSingleton(_ => ScannerFolderSettings.FromArguments(args, windowsService:
+    OperatingSystem.IsWindows() && Microsoft.Extensions.Hosting.WindowsServices.WindowsServiceHelpers.IsWindowsService()));
 builder.Services.AddHostedService<ScanWorker>();
 
 await builder.Build().RunAsync();
@@ -33,7 +45,7 @@ static Task<int> ScanOnceAsync(string[] args)
 {
     try
     {
-        var workspace = ScanWorkspace.FromArguments(args);
+        var workspace = ScannerFolderSettings.FromArguments(args).Read(forMonitoring: true);
         workspace.EnsureDirectories();
 
         var failed = false;

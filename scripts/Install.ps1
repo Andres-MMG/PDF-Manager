@@ -324,6 +324,13 @@ if ($PSCmdlet.ShouldProcess($installRoot, 'Install PDF Manager program files')) 
     if (-not (Test-Path -LiteralPath $settingsPath -PathType Leaf)) {
         @{ Inbox = $resolvedInbox } | ConvertTo-Json | Set-Content -LiteralPath $settingsPath -Encoding utf8
     }
+    $machineKey = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry64')
+    try {
+        $applicationKey = $machineKey.CreateSubKey('SOFTWARE\Myl\PDF Manager')
+        try { $applicationKey.SetValue('OperatorSid', $operatorSid.Value, [Microsoft.Win32.RegistryValueKind]::String) }
+        finally { $applicationKey.Dispose() }
+    }
+    finally { $machineKey.Dispose() }
 
     [pscustomobject]@{
         Product = 'PdfManager'
