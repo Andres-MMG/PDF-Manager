@@ -2,6 +2,20 @@
 
 [Español](installation.md)
 
+## Install the Windows x64 MSI
+
+Open the MSI from the scanner operator's session and follow the Spanish wizard. The package includes .NET, the automatic Windows service and the editor. Point the scanner at `C:\EscanerPDF` when Windows is on drive C. Open **PDF Manager** from Start. The operator's tray icon appears at subsequent sign-ins. [Download the offline MSI](https://github.com/Andres-MMG/PDF-Manager/releases/download/v1.0.0/PDF-Manager-1.0.0-win-x64.msi)
+
+For an unattended installation, use an already elevated PowerShell session in the download directory.
+
+```powershell
+msiexec.exe /i "PDF-Manager-1.0.0-win-x64.msi" /qn /norestart /L*v "$env:TEMP\PDF-Manager-MSI.log"
+```
+
+If installing under a deployment account, add `OPERATOR_SID=S-1-…` with the actual operator's SID. Run `whoami /user` in the operator's session to obtain it. Remove the MSI from **Settings → Apps → Installed apps**. Patient records and source scans are retained. If the ZIP version already registered the service, uninstall that version before switching. Check any custom scanner path before migrating. The MSI uses `EscanerPDF` on the Windows drive.
+
+## ZIP package and sample trial
+
 Extract the complete Windows x64 ZIP before opening **Setup.exe**. Keep these files together:
 
 ```

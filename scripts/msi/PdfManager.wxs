@@ -1,0 +1,91 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="PDF Manager" Manufacturer="Myl" Version="$(var.ProductVersion)" Language="3082" UpgradeCode="A9B01DCE-228D-431D-BF95-68D1E41E803D" InstallerVersion="500" Scope="perMachine">
+    <SummaryInformation Description="Instalador de PDF Manager" />
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="Ya hay una versión más reciente de PDF Manager instalada." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Property Id="DefaultUIFont" Value="PdfManagerBody" />
+    <Property Id="OPERATOR_SID" Secure="yes" />
+    <Property Id="SAVED_OPERATOR_SID"><RegistrySearch Id="SearchSavedOperatorSid" Root="HKLM" Key="Software\Myl\PDF Manager" Name="OperatorSid" Type="raw" /></Property>
+    <Property Id="LEGACY_SERVICE_IMAGE"><RegistrySearch Id="SearchLegacyPdfManagerService" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\PdfManager" Name="ImagePath" Type="raw" /></Property>
+    <Launch Condition="VersionNT64" Message="PDF Manager requiere Windows de 64 bits." />
+    <Launch Condition="Installed OR WIX_UPGRADE_DETECTED OR NOT LEGACY_SERVICE_IMAGE" Message="Se detectó un servicio PdfManager anterior. Desinstálelo antes de instalar esta versión." />
+
+    <StandardDirectory Id="ProgramFiles64Folder"><Directory Id="InstallRoot" Name="PDF Manager"><Directory Id="ServiceFolder" Name="service" /><Directory Id="DesktopPayloadFolder" Name="desktop" /><Directory Id="LicensesFolder" Name="licenses" /></Directory></StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder"><Directory Id="PdfManagerProgramsFolder" Name="PDF Manager" /></StandardDirectory>
+
+    <Feature Id="Complete" Title="PDF Manager" Level="1">
+      <ComponentGroupRef Id="GeneratedPayload" />
+      <ComponentRef Id="ServiceExecutable" /><ComponentRef Id="DesktopExecutable" /><ComponentRef Id="MsiSupportExecutable" /><ComponentRef Id="OperatorTrayStartup" /><ComponentRef Id="OperatorSidState" /><ComponentRef Id="EventLogSource" />
+    </Feature>
+
+    <Component Id="ServiceExecutable" Directory="ServiceFolder" Bitness="always64">
+      <File Id="ServiceExe" Source="!(bindpath.PackageRoot)\service\PdfManager.Service.exe" KeyPath="yes" />
+      <ServiceInstall Id="InstallPdfManagerService" Name="PdfManager" DisplayName="PDF Manager" Description="Vigila la carpeta de escaneos y publica documentos PDF." Start="auto" Type="ownProcess" ErrorControl="normal" Account="NT AUTHORITY\LocalService" Arguments='--inbox &quot;[WindowsVolume]EscanerPDF&quot;' Vital="yes" />
+      <ServiceControl Id="ControlPdfManagerService" Name="PdfManager" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+    </Component>
+    <Component Id="DesktopExecutable" Directory="DesktopPayloadFolder" Bitness="always64">
+      <File Id="DesktopExe" Source="!(bindpath.PackageRoot)\desktop\PdfManager.Desktop.exe" KeyPath="yes">
+        <Shortcut Id="OpenPdfManager" Directory="PdfManagerProgramsFolder" Name="Abrir PDF Manager" Description="Revisar y editar documentos escaneados" Advertise="yes" Arguments='--inbox &quot;[WindowsVolume]EscanerPDF&quot;' WorkingDirectory="InstallRoot" />
+      </File>
+      <RemoveFolder Id="RemovePdfManagerProgramsFolder" Directory="PdfManagerProgramsFolder" On="uninstall" />
+    </Component>
+    <Component Id="MsiSupportExecutable" Directory="InstallRoot" Bitness="always64"><File Id="MsiSupportExe" Source="!(bindpath.HelperRoot)\MsiSupport.exe" KeyPath="yes" /></Component>
+    <Component Id="OperatorTrayStartup" Directory="InstallRoot" Bitness="always64"><RegistryKey Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Run"><RegistryValue Name="PDF Manager Tray" Type="string" Value="&quot;[#MsiSupportExe]&quot; tray &quot;[OPERATOR_SID]&quot;" KeyPath="yes" /></RegistryKey></Component>
+    <Component Id="OperatorSidState" Directory="InstallRoot" Bitness="always64"><RegistryKey Root="HKLM" Key="Software\Myl\PDF Manager"><RegistryValue Name="OperatorSid" Type="string" Value="[OPERATOR_SID]" KeyPath="yes" /></RegistryKey></Component>
+    <Component Id="EventLogSource" Directory="InstallRoot" Bitness="always64"><RegistryKey Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\EventLog\Application\PdfManager Service"><RegistryValue Name="EventMessageFile" Type="string" Value="[#ServiceExe]" /><RegistryValue Name="TypesSupported" Type="integer" Value="7" KeyPath="yes" /></RegistryKey></Component>
+
+    <CustomAction Id="SetSavedOperatorSid" Property="OPERATOR_SID" Value="[SAVED_OPERATOR_SID]" Execute="immediate" />
+    <CustomAction Id="SetCurrentOperatorSid" Property="OPERATOR_SID" Value="[UserSID]" Execute="immediate" />
+    <CustomAction Id="ProvisionInbox" FileRef="MsiSupportExe" ExeCommand="provision &quot;[OPERATOR_SID]&quot;" Execute="deferred" Impersonate="no" Return="check" />
+    <InstallExecuteSequence><Custom Action="SetSavedOperatorSid" After="AppSearch" Condition="NOT OPERATOR_SID AND SAVED_OPERATOR_SID" /><Custom Action="SetCurrentOperatorSid" After="SetSavedOperatorSid" Condition="NOT OPERATOR_SID" /><Custom Action="ProvisionInbox" After="WriteRegistryValues" Condition="NOT Installed" /></InstallExecuteSequence>
+
+    <UIRef Id="WixUI_Common" />
+    <EnsureTable Id="ControlCondition" />
+    <UI>
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Segoe UI" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Segoe UI" Size="10" Bold="yes" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="UserExit" />
+      <TextStyle Id="PdfManagerBody" FaceName="Segoe UI" Size="9" />
+      <TextStyle Id="PdfManagerHeading" FaceName="Segoe UI" Size="14" Bold="yes" />
+      <Dialog Id="PdfWelcomeDlg" Width="370" Height="270" Title="[ProductName]" NoMinimize="yes">
+        <Control Id="Title" Type="Text" X="20" Y="20" Width="330" Height="28" Transparent="yes" NoPrefix="yes" Text="{\PdfManagerHeading}Instalación de PDF Manager" />
+        <Control Id="Description" Type="Text" X="20" Y="62" Width="325" Height="54" Transparent="yes" NoPrefix="yes" Text="Este asistente instalará el servicio automático de PDF Manager y el acceso del operador." />
+        <Control Id="Hint" Type="Text" X="20" Y="130" Width="325" Height="24" Transparent="yes" NoPrefix="yes" Text="Carpeta vigilada: [WindowsVolume]EscanerPDF" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="Siguiente"><Publish Event="NewDialog" Value="ConfirmDlg" Condition="1" /></Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancelar"><Publish Event="EndDialog" Value="Exit" Condition="1" /></Control>
+      </Dialog>
+      <Dialog Id="ConfirmDlg" Width="370" Height="270" Title="[ProductName]" NoMinimize="yes">
+        <Control Id="Title" Type="Text" X="20" Y="20" Width="330" Height="28" Transparent="yes" NoPrefix="yes" Text="{\PdfManagerHeading}Listo para instalar" />
+        <Control Id="Description" Type="Text" X="20" Y="62" Width="325" Height="54" Transparent="yes" NoPrefix="yes" Text="PDF Manager se instalará en archivos de programa protegidos. Puede iniciar la instalación ahora." />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="Atrás"><Publish Event="NewDialog" Value="PdfWelcomeDlg" Condition="1" /></Control>
+        <Control Id="Install" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="Instalar"><Publish Event="EndDialog" Value="Return" Condition="1" /></Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancelar"><Publish Event="EndDialog" Value="Exit" Condition="1" /></Control>
+      </Dialog>
+      <Dialog Id="PdfProgressDlg" Width="370" Height="270" Title="[ProductName]" NoMinimize="yes" KeepModeless="yes" Modeless="yes">
+        <Control Id="Title" Type="Text" X="20" Y="20" Width="330" Height="24" Transparent="yes" NoPrefix="yes" TabSkip="no" Text="{\PdfManagerHeading}Instalando PDF Manager" />
+        <Control Id="ActionText" Type="Text" X="20" Y="72" Width="330" Height="24" Transparent="yes" NoPrefix="yes" Text="[ActionText]"><Subscribe Event="ActionText" Attribute="Text" /></Control>
+        <Control Id="ProgressBar" Type="ProgressBar" X="20" Y="110" Width="330" Height="14" ProgressBlocks="yes" Text="Progress1"><Subscribe Event="SetProgress" Attribute="Progress" /></Control>
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+      </Dialog>
+      <Dialog Id="PdfExitDlg" Width="370" Height="270" Title="[ProductName]" NoMinimize="yes">
+        <Control Id="Title" Type="Text" X="20" Y="20" Width="330" Height="28" Transparent="yes" NoPrefix="yes" Text="{\PdfManagerHeading}PDF Manager está instalado" />
+        <Control Id="Description" Type="Text" X="20" Y="62" Width="325" Height="54" Transparent="yes" NoPrefix="yes" Text="Abra PDF Manager desde el menú Inicio para revisar los documentos escaneados." />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Finish" Type="PushButton" X="304" Y="243" Width="56" Height="17" Default="yes" Cancel="yes" Text="Finalizar"><Publish Event="EndDialog" Value="Return" Condition="1" /></Control>
+      </Dialog>
+    </UI>
+    <InstallUISequence>
+      <Show Dialog="PdfWelcomeDlg" Before="ExecuteAction" Condition="NOT Installed" />
+      <Show Dialog="PdfProgressDlg" After="PdfWelcomeDlg" Condition="1" />
+      <Show Dialog="PdfExitDlg" OnExit="success" Condition="NOT Installed" />
+    </InstallUISequence>
+    <AdminUISequence>
+      <Show Dialog="PdfExitDlg" OnExit="success" />
+    </AdminUISequence>
+  </Package>
+</Wix>

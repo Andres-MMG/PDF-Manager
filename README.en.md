@@ -4,6 +4,8 @@
 
 PDF Manager was developed for the team that digitizes patient records at Clínica Apoquindo (Clínicas Planas). It combines two scanner passes into one PDF and lets the operator restore the original paper order.
 
+**[Download the offline Windows x64 installer (.msi)](https://github.com/Andres-MMG/PDF-Manager/releases/download/v1.0.0/PDF-Manager-1.0.0-win-x64.msi)**. Open the MSI to install the service and editor. The wizard is in Spanish. [Unattended installation and removal](docs/installation.en.md)
+
 ## Prepare the paper record
 
 Place a legible photocopy of the front of the patient's Chilean identity card **first in the stack**. Scan all fronts, then feed only the double-sided sheets through the scanner again to capture their backs. Save each pass as a separate PDF with the same base name. If only sheets 2 and 5 have backs, drag each back behind its own front in the editor. The editor suggests a filename from the identity card on page one. The operator can correct it before saving.
@@ -21,7 +23,7 @@ The clinic needed the inbox watched from Windows startup, automatic updates in t
 
 ## Installation and build
 
-On Windows 11 x64, extract the whole release ZIP and open **Setup.exe**. Choose the sample trial to test the editor, or install the service and tray application for the scanner workstation. The ZIP includes both .NET runtimes and two fictitious test scans. See the [installation instructions in English](docs/installation.en.md).
+For a trial with two fictitious scans, extract the release ZIP, open **Setup.exe**, and choose **Try with samples**. For the scanner workstation, use the MSI above.
 
 For development, install the .NET 10 SDK and run:
 

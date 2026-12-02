@@ -4,6 +4,10 @@
 
 PDF Manager se desarrolló para el equipo de Clínica Apoquindo (Clínicas Planas) que digitaliza fichas de pacientes en Windows. Reúne los frentes y reversos escaneados en dos pasadas y permite guardar una sola ficha con las páginas en el orden que tenían en papel.
 
+**[Descargar el instalador de PDF Manager para Windows 11 de 64 bits (.msi)](https://github.com/Andres-MMG/PDF-Manager/releases/download/v1.0.0/PDF-Manager-1.0.0-win-x64.msi)**
+
+Abre el archivo con doble clic para instalar el servicio y el editor. El asistente está en español e incluye .NET. En un equipo con Windows en la unidad C, configura el escáner para guardar los PDF en `C:\EscanerPDF`. [Instalación silenciosa y desinstalación](docs/installation.md)
+
 ## Cómo preparar la ficha en el escáner
 
 1. Coloca **la fotocopia legible del frente de la cédula de identidad chilena del paciente como primera hoja**. El editor lee esa página para sugerir el nombre del PDF final. La persona que revisa la ficha puede corregirlo antes de guardar.
@@ -23,7 +27,7 @@ PDF Manager se desarrolló para el equipo de Clínica Apoquindo (Clínicas Plana
 2. Abre `PdfManager\Setup.exe` y elige **Try with samples**. El editor carga dos PDF ficticios en una carpeta de prueba.
 3. Arrastra un reverso hasta el lugar que le corresponde. Revisa el nombre sugerido y pulsa **Publish final PDF**. La ficha queda en `Finalizados` y los dos escaneos originales pasan a `Procesados`.
 
-Para utilizar un escáner real, elige **Install**. Si administras el equipo a distancia, puedes instalar el servicio desde una consola que ya tenga permisos de administrador. [Guía de instalación y comando sin interacción](docs/installation.md)
+Para pasar de la prueba al uso con el escáner, instala el MSI enlazado al principio de esta página.
 
 ## Revisar una ficha
 
@@ -46,3 +50,5 @@ dotnet test PdfManager.slnx
 El script usa `dotnet publish` para generar el servicio y el editor con sus entornos de ejecución incluidos. Muestra la ruta del ZIP en `artifacts\release-…\`. En el equipo del escáner, el instalador registra el servicio para que arranque con Windows, configura los permisos de las carpetas y programa el inicio del icono al entrar el operador.
 
 PDF Manager usa Windows Forms, Dapper, SQLite y PdfPig. Puedes usarlo sin crear una cuenta ni comprar una licencia del producto.
+
+Para compilar el MSI, usa WiX 4.0.6 con su extensión de interfaz en Windows x64. Ejecuta `scripts\Build-Msi.ps1` con `-PackageRoot` apuntando a la carpeta `PdfManager` generada por `Publish.ps1`, `-OutputPath` con la ruta del nuevo MSI, `-WixPath` con la ruta de `wix.exe` y `-UiExtension` con la ruta de `WixToolset.UI.wixext.dll` de la misma versión.

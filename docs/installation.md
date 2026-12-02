@@ -2,7 +2,29 @@
 
 [English](installation.en.md)
 
-Extrae el ZIP completo y abre `PdfManager\Setup.exe` desde la sesión de Windows de la persona que revisará las fichas. **Try with samples** abre la prueba con dos documentos ficticios. **Install** configura el servicio para vigilar la carpeta del escáner desde que enciende el equipo.
+## Instalar en el equipo del escáner
+
+1. Descarga el instalador y ábrelo desde la sesión del operador. Incluye el editor, el servicio y los componentes de .NET. [Descargar PDF Manager para Windows x64 (.msi)](https://github.com/Andres-MMG/PDF-Manager/releases/download/v1.0.0/PDF-Manager-1.0.0-win-x64.msi)
+2. Completa el asistente en español. Windows requiere permisos de administrador para registrar el servicio. Configura el escáner para escribir en `C:\EscanerPDF` si Windows está en la unidad C.
+3. Abre **PDF Manager** desde Inicio para revisar las fichas. En los siguientes inicios de sesión del operador, el editor arranca en el área de notificación. El servicio vigila la entrada desde que arranca Windows.
+
+### Instalación silenciosa del MSI
+
+Desde una consola de PowerShell **ya elevada**, en la carpeta donde se descargó el MSI:
+
+```powershell
+msiexec.exe /i "PDF-Manager-1.0.0-win-x64.msi" /qn /norestart /L*v "$env:TEMP\PDF-Manager-MSI.log"
+```
+
+El modo silencioso guarda el registro en la carpeta temporal del usuario. En despliegues con una cuenta administrativa distinta del operador, añade `OPERATOR_SID=S-1-…` con el SID real del operador. El operador puede consultar su SID con `whoami /user` en su sesión. Para desinstalar, selecciona **PDF Manager** en **Configuración → Aplicaciones → Aplicaciones instaladas**. Las fichas y los escaneos se conservan.
+
+Si el servicio ya está instalado con el ZIP anterior, utiliza su desinstalador antes de migrar al MSI. Si el escáner tiene una ruta personalizada, comprueba la ruta configurada antes de cambiar de instalador. El MSI utiliza la carpeta `EscanerPDF` en la unidad de Windows.
+
+El MSI conserva las carpetas existentes y comprueba sus permisos. Si falla la preparación del buzón, revisa el registro de instalación y el **Visor de eventos → Registros de Windows → Aplicación**, origen **PdfManager Service**, evento **1001**. La distribución v1.0.0 carece de firma Authenticode. Puedes verificar el archivo contra la [suma SHA-256 publicada](https://github.com/Andres-MMG/PDF-Manager/releases/download/v1.0.0/SHA256SUMS-msi.txt).
+
+## Paquete ZIP con documentos de prueba
+
+Extrae el ZIP completo y abre `PdfManager\Setup.exe` desde la sesión de Windows de la persona que revisará las fichas. **Try with samples** abre la prueba con dos documentos ficticios. Las instrucciones que siguen corresponden a ese paquete.
 
 ## Probar antes de instalar
 
