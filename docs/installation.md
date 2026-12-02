@@ -1,9 +1,28 @@
-# Installation
+# Instalación de PDF Manager en Windows
 
-Extract the complete Windows x64 ZIP before opening **Setup.exe**. Keep these files together:
+[English](installation.en.md)
 
-```
-package-root/
+Extrae el ZIP completo y abre `PdfManager\Setup.exe` desde la sesión de Windows de la persona que revisará las fichas. **Try with samples** abre la prueba con dos documentos ficticios. **Install** configura el servicio para vigilar la carpeta del escáner desde que enciende el equipo.
+
+## Probar antes de instalar
+
+1. En **Setup.exe**, selecciona **Try with samples**. Se abren el editor y una carpeta de prueba independiente. El vigilante y el editor se ejecutan con tu usuario.
+2. Espera a que aparezcan los dos escaneos. Arrastra un reverso, comprueba el nombre propuesto y pulsa **Publish final PDF**.
+3. Abre `Finalizados` en la carpeta de prueba para ver la ficha. En `Procesados` encontrarás los dos PDF que se usaron para crearla.
+4. Para terminar la prueba, abre el menú del icono del editor en el área de notificación y selecciona **Exit**.
+
+## Preparar el equipo del escáner
+
+- Usa Windows 11 de 64 bits. El ZIP incluye el entorno de ejecución de .NET para el servicio y el de Windows Desktop para el editor.
+- La instalación y la desinstalación del servicio requieren permisos de administrador.
+- Dedica una carpeta local en un volumen NTFS a los PDF de entrada. Elige una carpeta distinta de la raíz del disco, de los directorios de usuario compartidos y de las rutas de red.
+- Configura el escáner para escribir cada pasada con un nombre distinto directamente en esa carpeta. El servicio espera a que el archivo lleve al menos dos segundos sin cambios antes de aceptarlo.
+- Para leer una cédula escaneada como imagen, el editor usa el reconocimiento óptico de caracteres (OCR) de Windows. Da preferencia al español entre los idiomas instalados. Si el equipo carece de OCR o la copia resulta ilegible, puedes escribir el nombre. El reconocimiento para sugerir el nombre se limita a la primera página del escaneo de frentes.
+
+Conserva juntos los archivos extraídos del ZIP.
+
+```text
+PdfManager/
   Setup.exe
   Install.ps1
   Uninstall.ps1
@@ -12,70 +31,70 @@ package-root/
   desktop/PdfManager.Desktop.exe
 ```
 
-The service is a boot-started `LocalService` process. The desktop executable runs only in the designated operator's interactive session and starts with `--tray`; a Windows service must never attempt to show the review UI.
+## Instalar y conectar el escáner
 
-## Prerequisites
+1. Abre **Setup.exe** desde la sesión del operador, selecciona **Install** y acepta la solicitud de administrador de Windows.
+2. Configura la salida PDF del escáner en `C:\EscanerPDF` si Windows está instalado en la unidad C. Para usar otra ubicación, sigue las instrucciones de PowerShell de la sección siguiente.
+3. Escanea los frentes y luego los reversos de una ficha de prueba. Abre PDF Manager desde el icono del área de notificación y comprueba que aparezcan los dos archivos.
 
-- Windows 11 x64. The package includes the .NET runtime for the service and the Windows Desktop Runtime for the editor.
-- An administrator installs or uninstalls the service.
-- A dedicated NTFS inbox. Do not use a drive root, shared user folder, or network path.
-- The scanner writes only to that inbox. PDF Manager waits for the core catalog's two-second file-settling rule before accepting a scan.
-- For image-only identity cards, name suggestions use a locally installed Windows OCR language. Spanish is preferred. The operator can enter a name manually if OCR is unavailable or the scan is unclear. The editor reads only page one of the front scan for this suggestion.
+El servicio `PdfManager` se inicia automáticamente al arrancar Windows con la cuenta `LocalService`. Después de la instalación y en cada inicio de sesión, la tarea `PdfManager Tray` ejecuta el editor con los permisos limitados del operador. El argumento `--tray` abre el editor en el área de notificación.
 
-## Try on this PC
+## Elegir otra carpeta o cuenta
 
-Open **Setup.exe** and choose the sample trial. This opens a separate inbox and starts the packaged editor and watcher as the current user. The two fictitious PDFs are copied into that trial. Check the suggested name, drag a reverse page and publish. Look in the trial inbox's `Finalizados` and `Procesados` folders for the results. To end the trial, choose **Exit** from the trial editor's notification-area menu.
-
-## Install
-
-On the target PC, open **Setup.exe** from the scanner operator's Windows session. Choose **Install** and approve Windows' administrator prompt. The default inbox is `C:\EscanerPDF` on a system with Windows on C:. Point the scanner's PDF output there. The service starts automatically at boot and the tray icon opens for the operator after installation and on subsequent sign-ins.
-
-To choose a different dedicated inbox, run PowerShell as Administrator from the extracted package root:
+Abre PowerShell como administrador en la carpeta extraída que contiene `Install.ps1`. Este comando crea una carpeta de entrada dedicada.
 
 ```powershell
 .\Install.ps1 -Inbox 'D:\Scanner\Inbox'
 ```
 
-The installer creates a previously nonexistent inbox with access only for the selected operator, `NT AUTHORITY\LOCAL SERVICE`, `SYSTEM`, and local Administrators. It also creates protected `.pdfmanager`, `Finalizados`, and `Procesados` directories so scanner identities cannot write product state or final documents. It creates the `PdfManager` service with automatic startup and a limited `PdfManager Tray` logon task for the current operator.
-
-To install for another Windows identity, provide the identity explicitly:
+Para asignar el editor a otra cuenta de Windows, indica el operador con `-Operator`.
 
 ```powershell
 .\Install.ps1 -Inbox 'D:\Scanner\Inbox' -Operator 'CONTOSO\scan.operator'
 ```
 
-The installer deliberately requires an explicit choice before reusing an existing inbox. With `-UseExistingProvisionedInbox`, it preserves all existing scanner accounts and groups, warns when their ACL is broad, and only adds the necessary LocalService and operator rights. It never takes ownership, removes rules, or recursively changes the inbox ACL:
+Al crear la carpeta, el instalador concede acceso al operador, a `NT AUTHORITY\LOCAL SERVICE`, a `SYSTEM` y a los administradores locales. También crea y protege `.pdfmanager` (estado del programa), `Finalizados` (fichas publicadas) y `Procesados` (escaneos archivados).
+
+### Reutilizar una carpeta existente
+
+Si ya preparaste una carpeta dedicada y revisaste sus permisos, puedes reutilizarla con `-UseExistingProvisionedInbox`.
 
 ```powershell
 .\Install.ps1 -Inbox 'D:\Scanner\Inbox' -UseExistingProvisionedInbox
 ```
 
-For a newly created inbox, an administrator must grant the scanner account or scanner security group Modify rights on the inbox only. Do not grant it access to `.pdfmanager`, `Finalizados`, or `Procesados`; for example:
+El instalador mantiene el propietario, las cuentas del escáner y los grupos existentes. Avisa si los permisos son demasiado amplios y añade los que necesitan el servicio y el operador.
+
+### Dar acceso a la cuenta del escáner
+
+Si el escáner escribe con una cuenta distinta, concede a esa cuenta o grupo el permiso **Modificar** en la carpeta de entrada. Sustituye la ruta y el grupo del ejemplo por los del equipo.
 
 ```powershell
 icacls 'D:\Scanner\Inbox' /grant 'CONTOSO\scanner-writers:(OI)(CI)M'
 ```
 
-The service configuration is written to `%ProgramData%\PdfManager\settings.json` with its single `Inbox` property. Reinstallation preserves it only when it names the same inbox; the installer refuses to replace a different or invalid configuration. Do not put patient names in the service or Windows event logs; the service logs only generic recovery and discovery failures.
+Mantén protegidas las subcarpetas `.pdfmanager`, `Finalizados` y `Procesados`. El escáner solo necesita entregar archivos en la entrada.
 
-## Operation and recovery
+## Comprobar el servicio y la recuperación
 
-At every service start and every polling cycle, publication recovery runs independently before catalog refresh. Therefore a failed archive move does not prevent new scan discovery, and a discovery failure does not prevent recovery on the next cycle. The service enumerates scans already present at startup and retries cycles after non-cancellation errors.
+El servicio guarda la ruta de entrada en la propiedad `Inbox` de `%ProgramData%\PdfManager\settings.json`. En una reinstalación, el instalador conserva esa configuración si corresponde a la misma carpeta. Si la ruta es distinta o inválida, detiene la instalación.
 
-For an isolated foreground check, use the same service executable without registering it:
+Al arrancar y en cada ciclo, el servicio intenta recuperar las publicaciones interrumpidas y después busca PDF nuevos, incluidos los que ya estaban en la carpeta. Si falla el archivado de una ficha, puede seguir detectando otras. Los errores de detección se vuelven a intentar en el siguiente ciclo. El servicio registra los fallos con mensajes genéricos para proteger los nombres de los pacientes.
+
+Puedes hacer una sola pasada en primer plano desde el paquete extraído.
 
 ```powershell
 .\service\PdfManager.Service.exe --once --inbox 'D:\Scanner\Inbox'
 ```
 
-`--once` completes one recovery and discovery pass, then exits. The normal service reads the configured inbox unless an explicit `--inbox` is supplied.
+`--once` ejecuta la recuperación y la detección, y luego termina. Sin `--inbox`, el servicio usa la carpeta configurada.
 
-## Uninstall
+## Desinstalar
 
-Run as Administrator:
+Ejecuta el script de desinstalación desde la carpeta extraída del paquete, en una ventana de PowerShell con permisos de administrador.
 
 ```powershell
 .\Uninstall.ps1
 ```
 
-Uninstall removes only the service, logon task, and installed program binaries. It intentionally leaves the inbox, `Finalizados`, `Procesados`, `.pdfmanager`, and `%ProgramData%\PdfManager\settings.json` intact.
+La desinstalación retira el servicio, la tarea de inicio de sesión y los archivos instalados del programa. La carpeta de entrada, las fichas de `Finalizados`, los escaneos de `Procesados`, el estado de `.pdfmanager` y `%ProgramData%\PdfManager\settings.json` se conservan.

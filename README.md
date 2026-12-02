@@ -1,25 +1,33 @@
 # PDF Manager
 
-PDF Manager runs on a Windows scanning workstation. A Windows service picks up finished scans at boot. An operator opens the notification-area app, reviews the front and back scans, and exports the pages in the chosen order. All processing and queue storage take place on the workstation.
+[English](README.en.md)
 
-## Review a scan
+PDF Manager reúne en una ficha los dos PDF que genera el escáner, uno con los frentes y otro con los reversos. La persona que revisa la ficha coloca cada reverso detrás del frente correspondiente y confirma el nombre antes de guardar. El procesamiento de los documentos y el reconocimiento de texto se realizan en el equipo.
 
-1. Configure the scanner to write both passes as separate PDF files directly into the installed inbox. Each pass needs its own filename. If the scanner overwrites a file, the previous scan cannot be reconstructed.
-2. Open PDF Manager from the Windows notification area. Once the service detects a finished scan, the open editor updates automatically. If another pair arrives while you are arranging pages, your current selection and page order stay in place.
-3. Select the two scans for one patient. The app suggests a pair when exactly two names share a base, for example `Case-A.pdf` and `Case-A (1).pdf`, or `Case-A_001.pdf` and `Case-A_002.pdf`. A suggestion is a filename match. Verify the patient and the cover page before saving. Other scanner naming formats can be paired manually.
-4. Review the larger PDF first and the second pass at the end. Drag a reverse page into the gap after its matching front. A translucent copy of the thumbnail follows the pointer, and a blue line shows where it will land. The left and right halves of a thumbnail also let you insert before or after that page. When size and file creation order disagree, confirm or change which file goes first.
-5. Check **Final filename (.pdf)** against the identity card on the first page of the front scan. The editor suggests the given names followed by the surnames. You can correct the suggestion or enter the name yourself if the copy is unclear.
-6. Choose **Publish final PDF**. The completed file goes in `Finalizados`. If that name is already in use, the next file gets a numeric suffix. Its two source PDFs are then moved into `Procesados`. These subfolders are excluded from discovery. Closing the review window leaves the service active.
+## Probar con una ficha de ejemplo
 
-## Installation and build
+1. Descarga el paquete para Windows 11 de 64 bits y extrae el ZIP completo. [Descargar el instalador con la documentación en español](https://github.com/Andres-MMG/PDF-Manager/releases/download/v1.0.0/PdfManager-win-x64-es.zip)
+2. Abre `PdfManager\Setup.exe` y elige **Try with samples**. El editor carga dos PDF ficticios en una carpeta de prueba.
+3. Arrastra un reverso hasta el lugar que le corresponde. Revisa el nombre sugerido y pulsa **Publish final PDF**. La ficha queda en `Finalizados` y los dos escaneos originales pasan a `Procesados`.
 
-On Windows 11 x64, extract the whole release ZIP and open **Setup.exe**. Choose the sample trial to test the editor, or install the service and tray application for the scanner workstation. The ZIP includes both .NET runtimes and two fictitious test scans. See [installation instructions](docs/installation.md).
+Para utilizar un escáner real, elige **Install**. La guía explica cómo configurar la carpeta y los permisos del escáner. [Guía de instalación](docs/installation.md)
 
-For development, install the .NET 10 SDK and run:
+## Revisar una ficha
+
+1. Configura el escáner para guardar ambas pasadas como archivos distintos en la misma carpeta de entrada, por ejemplo `Ficha-123.pdf` y `Ficha-123 (1).pdf`. Si la segunda pasada sobrescribe la primera, se pierde el primer escaneo.
+2. Abre el editor desde el icono del área de notificación de Windows. Los PDF aparecen automáticamente cuando termina la copia. Si llegan otros escaneos mientras ordenas una ficha, el editor conserva la selección y el orden que ya tienes.
+3. Comprueba que los dos PDF correspondan al mismo paciente. El editor sugiere parejas cuando los nombres comparten una base, como `Ficha-123_001.pdf` y `Ficha-123_002.pdf`. Revisa **Front scan** (frentes) y **Reverse scan** (reversos). Si el archivo de mayor tamaño y el primero escaneado son distintos, confirma cuál contiene los frentes. También puedes seleccionar la pareja manualmente.
+4. Arrastra cada reverso. Una miniatura semitransparente sigue el cursor y la línea azul indica la posición final. Puedes soltar la página en el espacio entre dos hojas o en la mitad izquierda o derecha de una miniatura para insertarla antes o después.
+5. Revisa **Final filename (.pdf)**. El editor intenta leer los nombres y apellidos de la cédula de identidad chilena en la primera página del escaneo de frentes. Si la copia es poco legible, puedes corregir o escribir el nombre.
+6. Pulsa **Publish final PDF**. Si ya existe una ficha con ese nombre, el programa añade un número al nuevo archivo. El servicio vigila la carpeta de entrada aunque cierres la ventana del editor.
+
+## Compilar y crear el paquete
+
+En Windows de 64 bits, instala el SDK de .NET 10 y ejecuta estos comandos desde la raíz del proyecto.
 
 ```powershell
 dotnet test PdfManager.slnx
 .\scripts\Publish.ps1
 ```
 
-Run the publish script on Windows x64. It prints the path of the finished ZIP under `artifacts\release-…\`. Copy this single ZIP to the target PC. The components use .NET desktop controls, Dapper for the SQLite queue, and PdfPig for PDF page import. They require no product account or activation key.
+El script muestra la ruta del ZIP que genera en `artifacts\release-…\`. El paquete incluye los entornos de ejecución del servicio y del editor. PDF Manager usa Windows Forms, Dapper, SQLite y PdfPig. Puedes usarlo sin crear una cuenta ni comprar una licencia del producto.

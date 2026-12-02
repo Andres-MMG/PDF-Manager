@@ -36,10 +36,14 @@ foreach ($name in 'Muestra-Nombre.pdf', 'Muestra-Nombre (1).pdf') {
     Copy-Item -LiteralPath (Join-Path (Join-Path $root 'samples') $name) -Destination $samples.FullName
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Install.ps1'), (Join-Path $PSScriptRoot 'Uninstall.ps1') -Destination $package
-Copy-Item -LiteralPath (Join-Path $root 'docs\installation.md'), (Join-Path $root 'README.md') -Destination $package
-# Keep the README link valid in both the source tree and the extracted release.
+Copy-Item -LiteralPath (Join-Path $root 'README.md'), (Join-Path $root 'README.en.md') -Destination $package
+# Keep language links valid at both the legacy guide location and the README's docs path.
 $packageDocs = New-Item -ItemType Directory -Path (Join-Path $package 'docs')
-Copy-Item -LiteralPath (Join-Path $root 'docs\installation.md') -Destination $packageDocs.FullName
+foreach ($name in 'installation.md', 'installation.en.md') {
+    $guide = Join-Path (Join-Path $root 'docs') $name
+    Copy-Item -LiteralPath $guide -Destination $package
+    Copy-Item -LiteralPath $guide -Destination $packageDocs.FullName
+}
 Copy-Item -LiteralPath (Join-Path $root 'docs\licenses') -Destination $package -Recurse
 $runtimeConfig = Get-Content -LiteralPath (Join-Path $package 'desktop\PdfManager.Desktop.runtimeconfig.json') -Raw | ConvertFrom-Json
 $assets = Get-Content -LiteralPath (Join-Path $root 'src\PdfManager.Desktop\obj\project.assets.json') -Raw | ConvertFrom-Json

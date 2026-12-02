@@ -1,0 +1,83 @@
+# Installation
+
+[Español](installation.md)
+
+Extract the complete Windows x64 ZIP before opening **Setup.exe**. Keep these files together:
+
+```
+package-root/
+  Setup.exe
+  Install.ps1
+  Uninstall.ps1
+  samples/
+  service/PdfManager.Service.exe
+  desktop/PdfManager.Desktop.exe
+```
+
+The service is a boot-started `LocalService` process. The desktop executable runs only in the designated operator's interactive session and starts with `--tray`; a Windows service must never attempt to show the review UI.
+
+## Prerequisites
+
+- Windows 11 x64. The package includes the .NET runtime for the service and the Windows Desktop Runtime for the editor.
+- An administrator installs or uninstalls the service.
+- A dedicated NTFS inbox. Do not use a drive root, shared user folder, or network path.
+- The scanner writes only to that inbox. PDF Manager waits for the core catalog's two-second file-settling rule before accepting a scan.
+- For image-only identity cards, name suggestions use a locally installed Windows OCR language. Spanish is preferred. The operator can enter a name manually if OCR is unavailable or the scan is unclear. The editor reads only page one of the front scan for this suggestion.
+
+## Try on this PC
+
+Open **Setup.exe** and choose the sample trial. This opens a separate inbox and starts the packaged editor and watcher as the current user. The two fictitious PDFs are copied into that trial. Check the suggested name, drag a reverse page and publish. Look in the trial inbox's `Finalizados` and `Procesados` folders for the results. To end the trial, choose **Exit** from the trial editor's notification-area menu.
+
+## Install
+
+On the target PC, open **Setup.exe** from the scanner operator's Windows session. Choose **Install** and approve Windows' administrator prompt. The default inbox is `C:\EscanerPDF` on a system with Windows on C:. Point the scanner's PDF output there. The service starts automatically at boot and the tray icon opens for the operator after installation and on subsequent sign-ins.
+
+To choose a different dedicated inbox, run PowerShell as Administrator from the extracted package root:
+
+```powershell
+.\Install.ps1 -Inbox 'D:\Scanner\Inbox'
+```
+
+The installer creates a previously nonexistent inbox with access only for the selected operator, `NT AUTHORITY\LOCAL SERVICE`, `SYSTEM`, and local Administrators. It also creates protected `.pdfmanager`, `Finalizados`, and `Procesados` directories so scanner identities cannot write product state or final documents. It creates the `PdfManager` service with automatic startup and a limited `PdfManager Tray` logon task for the current operator.
+
+To install for another Windows identity, provide the identity explicitly:
+
+```powershell
+.\Install.ps1 -Inbox 'D:\Scanner\Inbox' -Operator 'CONTOSO\scan.operator'
+```
+
+The installer deliberately requires an explicit choice before reusing an existing inbox. With `-UseExistingProvisionedInbox`, it preserves all existing scanner accounts and groups, warns when their ACL is broad, and only adds the necessary LocalService and operator rights. It never takes ownership, removes rules, or recursively changes the inbox ACL:
+
+```powershell
+.\Install.ps1 -Inbox 'D:\Scanner\Inbox' -UseExistingProvisionedInbox
+```
+
+For a newly created inbox, an administrator must grant the scanner account or scanner security group Modify rights on the inbox only. Do not grant it access to `.pdfmanager`, `Finalizados`, or `Procesados`; for example:
+
+```powershell
+icacls 'D:\Scanner\Inbox' /grant 'CONTOSO\scanner-writers:(OI)(CI)M'
+```
+
+The service configuration is written to `%ProgramData%\PdfManager\settings.json` with its single `Inbox` property. Reinstallation preserves it only when it names the same inbox; the installer refuses to replace a different or invalid configuration. Do not put patient names in the service or Windows event logs; the service logs only generic recovery and discovery failures.
+
+## Operation and recovery
+
+At every service start and every polling cycle, publication recovery runs independently before catalog refresh. Therefore a failed archive move does not prevent new scan discovery, and a discovery failure does not prevent recovery on the next cycle. The service enumerates scans already present at startup and retries cycles after non-cancellation errors.
+
+For an isolated foreground check, use the same service executable without registering it:
+
+```powershell
+.\service\PdfManager.Service.exe --once --inbox 'D:\Scanner\Inbox'
+```
+
+`--once` completes one recovery and discovery pass, then exits. The normal service reads the configured inbox unless an explicit `--inbox` is supplied.
+
+## Uninstall
+
+Run as Administrator:
+
+```powershell
+.\Uninstall.ps1
+```
+
+Uninstall removes only the service, logon task, and installed program binaries. It intentionally leaves the inbox, `Finalizados`, `Procesados`, `.pdfmanager`, and `%ProgramData%\PdfManager\settings.json` intact.
