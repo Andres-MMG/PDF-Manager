@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/PdfManager.Desktop/PageInsertion.cs" Link="PageInsertion.cs" />
+    <Compile Include="../../src/PdfManager.Desktop/PreviewViewport.cs" Link="PreviewViewport.cs" />
     <ProjectReference Include="../../src/PdfManager.Core/PdfManager.Core.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />

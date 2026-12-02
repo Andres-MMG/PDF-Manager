@@ -1,35 +1,87 @@
+using System.Drawing.Drawing2D;
+
 namespace PdfManager.Desktop;
 
 internal sealed class PagePreviewForm : Form
 {
+    private const double ZoomStep = 1.25;
     private readonly Image _image;
-    private readonly Panel _viewport = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.FromArgb(42, 45, 52) };
-    private readonly PictureBox _picture = new() { SizeMode = PictureBoxSizeMode.Normal };
+    private readonly PreviewViewport _view;
+    private readonly PageCanvas _canvas = new();
+    private readonly ToolStripButton _zoomOut = new("Alejar");
+    private readonly ToolStripButton _zoomIn = new("Acercar");
+    private readonly ToolStripLabel _percentage = new() { AccessibleName = "Nivel de zoom" };
+    private Point? _dragPoint;
 
     public PagePreviewForm(Image image, string title)
     {
         _image = image;
+        _view = new PreviewViewport(image.Size);
         Text = title;
         StartPosition = FormStartPosition.CenterParent;
-        MinimumSize = new Size(720, 560);
+        MinimumSize = new Size(540, 400);
         Size = new Size(980, 760);
-        _picture.Image = image;
-        _viewport.Controls.Add(_picture);
 
-        var toolbar = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden };
-        var fit = new ToolStripButton("Fit to window");
-        var actual = new ToolStripButton("Actual size");
-        fit.Click += (_, _) => FitImage();
-        actual.Click += (_, _) => ShowActualSize();
-        toolbar.Items.Add(fit);
-        toolbar.Items.Add(actual);
-        toolbar.Items.Add(new ToolStripLabel("Double-click a thumbnail to inspect the original page."));
+        var toolbar = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Dock = DockStyle.Top, AccessibleName = "Controles del visor" };
+        var fit = new ToolStripButton("Ajustar a la ventana");
+        var actual = new ToolStripButton("Tamaño real") { ToolTipText = "Mostrar al 100 %" };
+        _zoomOut.Click += (_, _) => ZoomTo(_view.Zoom / ZoomStep, CanvasCenter);
+        _zoomIn.Click += (_, _) => ZoomTo(_view.Zoom * ZoomStep, CanvasCenter);
+        fit.Click += (_, _) => { _view.Fit(); UpdateView(); };
+        actual.Click += (_, _) => ZoomTo(1, CanvasCenter);
+        toolbar.Items.AddRange([_zoomOut, _percentage, _zoomIn, new ToolStripSeparator(), fit, actual,
+            new ToolStripSeparator(), new ToolStripLabel("Arrastre la hoja ampliada para moverla.")]);
 
-        Controls.Add(_viewport);
+        _canvas.Resize += (_, _) => { _view.Resize(_canvas.ClientSize); UpdateView(); };
+        _canvas.Paint += (_, e) =>
+        {
+            e.Graphics.InterpolationMode = InterpolationMode.HighQualityBilinear;
+            e.Graphics.DrawImage(_image, _view.PageBounds, new RectangleF(0, 0, _image.Width, _image.Height), GraphicsUnit.Pixel);
+        };
+        _canvas.MouseWheel += (_, e) => ZoomTo(_view.Zoom * Math.Pow(ZoomStep, (double)e.Delta / SystemInformation.MouseWheelScrollDelta), e.Location);
+        _canvas.MouseDown += (_, e) =>
+        {
+            if (e.Button != MouseButtons.Left) return;
+            _canvas.Focus();
+            if (!_view.CanPan) return;
+            _dragPoint = e.Location;
+            _canvas.Capture = true;
+            _canvas.Cursor = Cursors.SizeAll;
+        };
+        _canvas.MouseMove += (_, e) =>
+        {
+            if (_dragPoint is not { } previous) return;
+            _view.PanBy(e.X - previous.X, e.Y - previous.Y);
+            _dragPoint = e.Location;
+            _canvas.Invalidate();
+        };
+        _canvas.MouseUp += (_, e) => { if (e.Button == MouseButtons.Left) _canvas.Capture = false; };
+        _canvas.MouseCaptureChanged += (_, _) =>
+        {
+            if (_canvas.Capture) return;
+            _dragPoint = null;
+            UpdateView();
+        };
+        Controls.Add(_canvas);
         Controls.Add(toolbar);
-        toolbar.Dock = DockStyle.Top;
-        Shown += (_, _) => FitImage();
-        _viewport.Resize += (_, _) => FitImage();
+        Shown += (_, _) => { _view.Resize(_canvas.ClientSize); UpdateView(); _canvas.Focus(); };
+    }
+
+    private Point CanvasCenter => new(_canvas.ClientSize.Width / 2, _canvas.ClientSize.Height / 2);
+
+    private void ZoomTo(double zoom, Point anchor)
+    {
+        _view.ZoomTo(zoom, anchor);
+        UpdateView();
+    }
+
+    private void UpdateView()
+    {
+        _zoomOut.Enabled = _view.Zoom > PreviewViewport.MinimumZoom;
+        _zoomIn.Enabled = _view.Zoom < PreviewViewport.MaximumZoom;
+        _percentage.Text = $"{_view.Zoom * 100:0} %";
+        if (_dragPoint is null) _canvas.Cursor = _view.CanPan ? Cursors.Hand : Cursors.Default;
+        _canvas.Invalidate();
     }
 
     protected override void Dispose(bool disposing)
@@ -38,18 +90,17 @@ internal sealed class PagePreviewForm : Form
         base.Dispose(disposing);
     }
 
-    private void FitImage()
+    private sealed class PageCanvas : Control
     {
-        if (_viewport.ClientSize.Width <= 0 || _viewport.ClientSize.Height <= 0) return;
-        var ratio = Math.Min((double)_viewport.ClientSize.Width / _image.Width, (double)_viewport.ClientSize.Height / _image.Height);
-        ratio = Math.Min(1, ratio);
-        _picture.Size = new Size(Math.Max(1, (int)(_image.Width * ratio)), Math.Max(1, (int)(_image.Height * ratio)));
-        _picture.Location = new Point(Math.Max(0, (_viewport.ClientSize.Width - _picture.Width) / 2), Math.Max(0, (_viewport.ClientSize.Height - _picture.Height) / 2));
-    }
-
-    private void ShowActualSize()
-    {
-        _picture.Size = _image.Size;
-        _picture.Location = Point.Empty;
+        public PageCanvas()
+        {
+            Dock = DockStyle.Fill;
+            DoubleBuffered = true;
+            ResizeRedraw = true;
+            BackColor = Color.FromArgb(42, 45, 52);
+            AccessibleName = "Vista de la página";
+            AccessibleRole = AccessibleRole.Graphic;
+            TabStop = true;
+        }
     }
 }
