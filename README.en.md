@@ -2,7 +2,13 @@
 
 [Español](README.md)
 
-PDF Manager runs on a Windows scanning workstation. A Windows service picks up finished scans at boot. An operator opens the notification-area app, reviews the front and back scans, and exports the pages in the chosen order. All processing and queue storage take place on the workstation.
+PDF Manager was developed for the team that digitizes patient records at Clínica Apoquindo (Clínicas Planas). It combines two scanner passes into one PDF and lets the operator restore the original paper order.
+
+## Prepare the paper record
+
+Place a legible photocopy of the front of the patient's Chilean identity card **first in the stack**. Scan all fronts, then feed only the double-sided sheets through the scanner again to capture their backs. Save each pass as a separate PDF with the same base name. If only sheets 2 and 5 have backs, drag each back behind its own front in the editor. The editor suggests a filename from the identity card on page one. The operator can correct it before saving.
+
+The clinic needed the inbox watched from Windows startup, automatic updates in the tray editor, and local processing of identity cards and records. The operator reviews the larger scan first, confirms the front scan when size and scan order disagree, and places each back individually. Publishing saves the finished record in `Finalizados` and then archives both source scans in `Procesados`.
 
 ## Review a scan
 

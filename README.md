@@ -2,7 +2,20 @@
 
 [English](README.en.md)
 
-PDF Manager reúne en una ficha los dos PDF que genera el escáner, uno con los frentes y otro con los reversos. La persona que revisa la ficha coloca cada reverso detrás del frente correspondiente y confirma el nombre antes de guardar. El procesamiento de los documentos y el reconocimiento de texto se realizan en el equipo.
+PDF Manager se desarrolló para el equipo de Clínica Apoquindo (Clínicas Planas) que digitaliza fichas de pacientes en Windows. Reúne los frentes y reversos escaneados en dos pasadas y permite guardar una sola ficha con las páginas en el orden que tenían en papel.
+
+## Cómo preparar la ficha en el escáner
+
+1. Coloca **la fotocopia legible del frente de la cédula de identidad chilena del paciente como primera hoja**. El editor lee esa página para sugerir el nombre del PDF final. La persona que revisa la ficha puede corregirlo antes de guardar.
+2. Escanea los frentes de toda la ficha en una primera pasada. Luego separa las hojas impresas por ambos lados y escanea solo sus reversos en una segunda pasada. Guarda ambos PDF en la carpeta de entrada con nombres distintos que compartan una base.
+3. En el editor, arrastra cada reverso detrás de su propio frente. Por ejemplo, si solo las hojas 2 y 5 tienen reverso, inserta el primero después del frente 2 y el segundo después del frente 5.
+
+## Requisitos que dieron origen al programa
+
+- Vigilar la carpeta desde el arranque de Windows y mostrar los PDF en el editor en cuanto termine la copia, sin pulsar **Refresh**.
+- Proponer el archivo de mayor tamaño como el de frentes y dejar el otro al final para su revisión. Si el tamaño y el orden de escaneo se contradicen, el operador confirma cuál va primero.
+- Permitir la revisión desde el icono del área de notificación. Tanto la lectura de la cédula como el procesamiento de la ficha se realizan en el equipo.
+- Guardar la ficha en `Finalizados` y, una vez publicada, retirar los dos escaneos de la entrada y archivarlos en `Procesados`.
 
 ## Probar con una ficha de ejemplo
 
@@ -10,7 +23,7 @@ PDF Manager reúne en una ficha los dos PDF que genera el escáner, uno con los 
 2. Abre `PdfManager\Setup.exe` y elige **Try with samples**. El editor carga dos PDF ficticios en una carpeta de prueba.
 3. Arrastra un reverso hasta el lugar que le corresponde. Revisa el nombre sugerido y pulsa **Publish final PDF**. La ficha queda en `Finalizados` y los dos escaneos originales pasan a `Procesados`.
 
-Para utilizar un escáner real, elige **Install**. La guía explica cómo configurar la carpeta y los permisos del escáner. [Guía de instalación](docs/installation.md)
+Para utilizar un escáner real, elige **Install**. Si administras el equipo a distancia, puedes instalar el servicio desde una consola que ya tenga permisos de administrador. [Guía de instalación y comando sin interacción](docs/installation.md)
 
 ## Revisar una ficha
 
@@ -30,4 +43,6 @@ dotnet test PdfManager.slnx
 .\scripts\Publish.ps1
 ```
 
-El script muestra la ruta del ZIP que genera en `artifacts\release-…\`. El paquete incluye los entornos de ejecución del servicio y del editor. PDF Manager usa Windows Forms, Dapper, SQLite y PdfPig. Puedes usarlo sin crear una cuenta ni comprar una licencia del producto.
+El script usa `dotnet publish` para generar el servicio y el editor con sus entornos de ejecución incluidos. Muestra la ruta del ZIP en `artifacts\release-…\`. En el equipo del escáner, el instalador registra el servicio para que arranque con Windows, configura los permisos de las carpetas y programa el inicio del icono al entrar el operador.
+
+PDF Manager usa Windows Forms, Dapper, SQLite y PdfPig. Puedes usarlo sin crear una cuenta ni comprar una licencia del producto.

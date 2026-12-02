@@ -30,6 +30,16 @@ Open **Setup.exe** and choose the sample trial. This opens a separate inbox and 
 
 ## Install
 
+For unattended deployment, run the following block on the scanner PC in an **already elevated PowerShell session**, from the extracted directory containing `Install.ps1`. If the deployment account differs from the person who uses the editor, add `-Operator 'COMPUTER\username'` after the inbox path and supply the actual operator account.
+
+```powershell
+$log = Join-Path $env:TEMP 'PdfManager-install.log'
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\Install.ps1 -Inbox 'C:\EscanerPDF' *> $log
+if ($LASTEXITCODE -eq 0) { Get-Service PdfManager } else { Get-Content -LiteralPath $log -Tail 20 }
+```
+
+The service should be `Running` after installation. If Setup displayed “exit code 1”, the log from this command gives the underlying PowerShell error. A standard user needs an administrator to run the deployment from an elevated session.
+
 On the target PC, open **Setup.exe** from the scanner operator's Windows session. Choose **Install** and approve Windows' administrator prompt. The default inbox is `C:\EscanerPDF` on a system with Windows on C:. Point the scanner's PDF output there. The service starts automatically at boot and the tray icon opens for the operator after installation and on subsequent sign-ins.
 
 To choose a different dedicated inbox, run PowerShell as Administrator from the extracted package root:
@@ -46,7 +56,7 @@ To install for another Windows identity, provide the identity explicitly:
 .\Install.ps1 -Inbox 'D:\Scanner\Inbox' -Operator 'CONTOSO\scan.operator'
 ```
 
-The installer deliberately requires an explicit choice before reusing an existing inbox. With `-UseExistingProvisionedInbox`, it preserves all existing scanner accounts and groups, warns when their ACL is broad, and only adds the necessary LocalService and operator rights. It never takes ownership, removes rules, or recursively changes the inbox ACL:
+If the log says `Refusing to modify an existing inbox`, the selected directory already exists. Verify that it is the dedicated scanner inbox and review its permissions. To reuse it, add `-UseExistingProvisionedInbox` to the install command, before `*> $log` when logging. This preserves existing scanner accounts and groups, warns when their ACL is broad, and adds the necessary LocalService and operator rights.
 
 ```powershell
 .\Install.ps1 -Inbox 'D:\Scanner\Inbox' -UseExistingProvisionedInbox

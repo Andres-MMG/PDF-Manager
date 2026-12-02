@@ -39,6 +39,18 @@ PdfManager/
 
 El servicio `PdfManager` se inicia automáticamente al arrancar Windows con la cuenta `LocalService`. Después de la instalación y en cada inicio de sesión, la tarea `PdfManager Tray` ejecuta el editor con los permisos limitados del operador. El argumento `--tray` abre el editor en el área de notificación.
 
+## Instalar desde una sesión remota sin pulsar «Aceptar»
+
+En el equipo del escáner, utiliza una consola de PowerShell **que ya tenga permisos de administrador**. Entra en la carpeta extraída que contiene `Install.ps1` y ejecuta el siguiente bloque. Instala el servicio con inicio automático y registra el icono para el usuario que ejecuta el comando. Si la sesión administrativa pertenece a otra cuenta, agrega `-Operator 'EQUIPO\usuario'` después de la ruta de entrada y sustituye el ejemplo por la cuenta que usará el editor.
+
+```powershell
+$log = Join-Path $env:TEMP 'PdfManager-install.log'
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\Install.ps1 -Inbox 'C:\EscanerPDF' *> $log
+if ($LASTEXITCODE -eq 0) { Get-Service PdfManager } else { Get-Content -LiteralPath $log -Tail 20 }
+```
+
+En una instalación correcta, el servicio figura como `Running` (en ejecución). Si `Setup.exe` mostró «exit code 1», ese aviso solo indica que la instalación falló. La última línea del bloque anterior muestra el detalle de PowerShell en caso de error. Si la cuenta remota tiene permisos estándar, un administrador debe ejecutar el bloque desde una sesión elevada.
+
 ## Elegir otra carpeta o cuenta
 
 Abre PowerShell como administrador en la carpeta extraída que contiene `Install.ps1`. Este comando crea una carpeta de entrada dedicada.
@@ -57,7 +69,7 @@ Al crear la carpeta, el instalador concede acceso al operador, a `NT AUTHORITY\L
 
 ### Reutilizar una carpeta existente
 
-Si ya preparaste una carpeta dedicada y revisaste sus permisos, puedes reutilizarla con `-UseExistingProvisionedInbox`.
+Si el registro indica `Refusing to modify an existing inbox`, la carpeta elegida ya existe. Comprueba que sea la entrada dedicada del escáner y revisa sus permisos. Si es la carpeta correcta, puedes reutilizarla agregando `-UseExistingProvisionedInbox` al comando de instalación, antes de `*> $log` si guardas el registro.
 
 ```powershell
 .\Install.ps1 -Inbox 'D:\Scanner\Inbox' -UseExistingProvisionedInbox
