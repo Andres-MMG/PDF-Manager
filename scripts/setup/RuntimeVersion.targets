@@ -1,0 +1,12 @@
+<Project>
+  <Target Name="SelectInstallerRuntime" BeforeTargets="ProcessFrameworkReferences"
+          Condition="'$(InstallerRuntimeVersion)' != ''">
+    <ItemGroup>
+      <KnownFrameworkReference Update="Microsoft.NETCore.App;Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WindowsForms;Microsoft.WindowsDesktop.App.WPF;Microsoft.AspNetCore.App"
+                               Condition="'%(KnownFrameworkReference.TargetFramework)' == 'net10.0'"
+                               LatestRuntimeFrameworkVersion="$(InstallerRuntimeVersion)" />
+      <FrameworkReference Update="Microsoft.NETCore.App;Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WindowsForms;Microsoft.AspNetCore.App"
+                          RuntimeFrameworkVersion="$(InstallerRuntimeVersion)" />
+    </ItemGroup>
+  </Target>
+</Project>

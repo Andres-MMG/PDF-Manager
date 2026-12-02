@@ -1,0 +1,19 @@
+bin/
+obj/
+artifacts/
+.work/
+.vs/
+TestResults/
+
+# Local scanner workspaces, generated documents and operator settings
+/PruebaEscaner/
+/odd/
+.pdfmanager/
+Finalizados/
+Procesados/
+*.db
+*.db-shm
+*.db-wal
+*.pdf
+!/samples/Muestra-Nombre.pdf
+!/samples/Muestra-Nombre (1).pdf

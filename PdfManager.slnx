@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PdfManager.Core/PdfManager.Core.csproj" />
+    <Project Path="src/PdfManager.Desktop/PdfManager.Desktop.csproj" />
+    <Project Path="src/PdfManager.Service/PdfManager.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PdfManager.Tests/PdfManager.Tests.csproj" />
+  </Folder>
+</Solution>
