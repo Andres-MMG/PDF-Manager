@@ -30,7 +30,7 @@ internal sealed class SetupForm : Form
         _operatorName = WindowsIdentity.GetCurrent().Name;
         _defaultInbox = Path.Combine(Path.GetPathRoot(Environment.SystemDirectory), "EscanerPDF");
 
-        Text = "PDF Manager Setup";
+        Text = "Instalación de PDF Manager";
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -42,12 +42,12 @@ internal sealed class SetupForm : Form
         heading.AutoSize = true;
         heading.Font = new Font("Segoe UI Semibold", 16F);
         heading.Location = new Point(22, 20);
-        heading.Text = "Set up PDF Manager";
+        heading.Text = "Instalar o probar PDF Manager";
 
         Label description = new Label();
         description.Location = new Point(25, 61);
         description.Size = new Size(465, 74);
-        description.Text = "Try the two included sample scans first. The trial uses a private folder under your local app data and does not install a Windows service.\r\n\r\nA full installation creates the scanner inbox at:";
+        description.Text = "Pruebe el editor con dos escaneos ficticios en una carpeta privada de su usuario.\r\n\r\nSi instala el programa, la carpeta inicial del escáner será";
 
         Label inbox = new Label();
         inbox.AutoSize = true;
@@ -58,20 +58,20 @@ internal sealed class SetupForm : Form
         _tryButton = new Button();
         _tryButton.Location = new Point(25, 188);
         _tryButton.Size = new Size(145, 32);
-        _tryButton.Text = "Try with samples";
+        _tryButton.Text = "Probar con ejemplos";
         _tryButton.Click += TrySamples;
 
         _installButton = new Button();
         _installButton.Location = new Point(178, 188);
         _installButton.Size = new Size(145, 32);
-        _installButton.Text = "Install";
+        _installButton.Text = "Instalar";
         _installButton.Click += Install;
 
         _closeButton = new Button();
         _closeButton.DialogResult = DialogResult.Cancel;
         _closeButton.Location = new Point(345, 188);
         _closeButton.Size = new Size(145, 32);
-        _closeButton.Text = "Close";
+        _closeButton.Text = "Cerrar";
         _closeButton.Click += delegate { Close(); };
 
         Controls.Add(heading);
@@ -95,7 +95,7 @@ internal sealed class SetupForm : Form
 
         if (!File.Exists(servicePath) || !File.Exists(desktopPath) || !File.Exists(frontPath) || !File.Exists(backPath))
         {
-            ShowError("The package is incomplete. Setup.exe must be beside the service, desktop, and the two sample PDFs.");
+            ShowError("El paquete está incompleto. Extraiga todo el ZIP y abra Setup.exe junto a las carpetas service, desktop y samples.");
             return;
         }
 
@@ -114,7 +114,7 @@ internal sealed class SetupForm : Form
         catch (Exception exception)
         {
             StopTrialService();
-            ShowError("The sample trial could not start. " + exception.Message);
+            ShowError("No se pudo iniciar la prueba. Compruebe que extrajo el ZIP completo y que puede escribir en su carpeta de usuario. Código de error: 0x" + exception.HResult.ToString("X8"));
         }
     }
 
@@ -151,7 +151,7 @@ internal sealed class SetupForm : Form
                     Show();
                     Activate();
                     MessageBox.Show(this,
-                        "The sample trial has ended. Its files were left in the trial folder for review.",
+                        "La prueba terminó. Puede revisar los archivos en la carpeta de la prueba.",
                         ProductTitle,
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
@@ -171,7 +171,7 @@ internal sealed class SetupForm : Form
             "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
         if (!File.Exists(scriptPath) || !File.Exists(powerShellPath))
         {
-            ShowError("The installer is unavailable. Setup.exe requires its sibling Install.ps1 and the built-in Windows PowerShell executable.");
+            ShowError("No se pudo localizar el instalador. Compruebe que Install.ps1 esté junto a Setup.exe y que Windows PowerShell esté disponible.");
             return;
         }
 
@@ -188,7 +188,7 @@ internal sealed class SetupForm : Form
             startInfo.WorkingDirectory = _packageRoot;
 
             Process installer = Process.Start(startInfo);
-            if (installer == null) throw new InvalidOperationException("Windows could not start the installer.");
+            if (installer == null) throw new InvalidOperationException("Windows no pudo iniciar el instalador.");
             _installActive = true;
             SetBusy(true);
             WatchInstaller(installer);
@@ -196,13 +196,13 @@ internal sealed class SetupForm : Form
         catch (Win32Exception exception)
         {
             if (exception.NativeErrorCode == 1223)
-                ShowError("Installation was cancelled at the Windows permission prompt. No successful installation was confirmed.");
+                ShowError("Se canceló la solicitud de permisos de Windows. Para instalar el servicio, inicie el instalador con permisos de administrador.");
             else
-                ShowError("Windows could not start the elevated installer. " + exception.Message);
+                ShowError("Windows no pudo iniciar el instalador con permisos de administrador. Código de error: " + exception.NativeErrorCode);
         }
         catch (Exception exception)
         {
-            ShowError("The installer could not be started. " + exception.Message);
+            ShowError("No se pudo iniciar el instalador. Código de error: 0x" + exception.HResult.ToString("X8"));
         }
     }
 
@@ -222,15 +222,15 @@ internal sealed class SetupForm : Form
                     if (exitCode == 0)
                     {
                         MessageBox.Show(this,
-                            "PDF Manager was installed successfully. The scanner inbox is " + _defaultInbox + ".",
+                            "Se instaló PDF Manager. La carpeta de escaneos es " + _defaultInbox + ".",
                             ProductTitle,
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Information);
                     }
                     else
                     {
-                        ShowError("Installation did not complete (exit code " + exitCode +
-                            "). No successful installation was confirmed. Review the PowerShell error, then run Setup again.");
+                        ShowError("La instalación no se completó (código de salida " + exitCode +
+                            "). Revise el mensaje de PowerShell y vuelva a abrir Setup.exe.");
                     }
                 });
             }
@@ -248,7 +248,7 @@ internal sealed class SetupForm : Form
         startInfo.CreateNoWindow = true;
         startInfo.WindowStyle = ProcessWindowStyle.Hidden;
         Process process = Process.Start(startInfo);
-        if (process == null) throw new InvalidOperationException("Windows could not start the sample watcher.");
+        if (process == null) throw new InvalidOperationException("Windows no pudo iniciar el monitor de la carpeta de prueba.");
         return process;
     }
 
@@ -259,7 +259,7 @@ internal sealed class SetupForm : Form
         startInfo.Arguments = arguments;
         startInfo.UseShellExecute = false;
         Process process = Process.Start(startInfo);
-        if (process == null) throw new InvalidOperationException("Windows could not start the sample editor.");
+        if (process == null) throw new InvalidOperationException("Windows no pudo iniciar el editor de la prueba.");
         return process;
     }
 
@@ -307,7 +307,7 @@ internal sealed class SetupForm : Form
             eventArgs.Cancel = true;
             Hide();
             MessageBox.Show(this,
-                "The sample watcher stays active until you choose Exit from the PDF Manager tray menu.",
+                "Para terminar la prueba, seleccione Salir en el menú del icono de PDF Manager, junto al reloj de Windows.",
                 ProductTitle,
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
@@ -316,7 +316,7 @@ internal sealed class SetupForm : Form
         {
             eventArgs.Cancel = true;
             MessageBox.Show(this,
-                "Installation is still running. Wait for its result before closing Setup.",
+                "La instalación está en curso. Espere a que termine antes de cerrar esta ventana.",
                 ProductTitle,
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);

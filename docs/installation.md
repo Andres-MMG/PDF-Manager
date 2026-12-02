@@ -2,6 +2,8 @@
 
 [English](installation.en.md)
 
+El MSI enlazado es la versión publicada 1.0.0. La configuración de carpeta y las etiquetas del editor en español corresponden a la versión local 1.0.2.
+
 ## Instalar en el equipo del escáner
 
 1. Descarga el instalador y ábrelo desde la sesión del operador. Incluye el editor, el servicio y los componentes de .NET. [Descargar PDF Manager para Windows x64 (.msi)](https://github.com/Andres-MMG/PDF-Manager/releases/download/v1.0.0/PDF-Manager-1.0.0-win-x64.msi)
@@ -22,16 +24,24 @@ Si el servicio ya está instalado con el ZIP anterior, utiliza su desinstalador 
 
 El MSI conserva las carpetas existentes y comprueba sus permisos. Si falla la preparación del buzón, revisa el registro de instalación y el **Visor de eventos → Registros de Windows → Aplicación**, origen **PdfManager Service**, evento **1001**. La distribución v1.0.0 carece de firma Authenticode. Puedes verificar el archivo contra la [suma SHA-256 publicada](https://github.com/Andres-MMG/PDF-Manager/releases/download/v1.0.0/SHA256SUMS-msi.txt).
 
+## Elegir la carpeta vigilada en la versión 1.0.2
+
+1. En el editor, abre **Configuración**. Copia los dos PDF en la ruta que indica **Carpeta vigilada**. Esa es también la ruta de salida que debes indicar en el escáner.
+2. Para cambiarla, pulsa **Examinar…**, selecciona una carpeta local dedicada y pulsa **Guardar**. El servicio instalado vigila la carpeta seleccionada para el equipo. Windows puede solicitar permisos de administrador. En una prueba, el cambio se aplica al monitor de esa prueba con los permisos de tu usuario.
+3. Los documentos pendientes, `Finalizados` y `Procesados` de la ubicación anterior se conservan allí. Guarda las ediciones de la ficha actual antes de cambiar de carpeta. Puedes volver a la anterior para continuar con los escaneos pendientes.
+
+**Tamaño de las miniaturas** se guarda en Configuración como preferencia del usuario. Para revisar detalles de una hoja, haz doble clic en la miniatura y usa **Acercar**, **Alejar** o **Ajustar a la ventana**. Arrastra la hoja ampliada con el botón izquierdo para desplazarte.
+
 ## Paquete ZIP con documentos de prueba
 
-Extrae el ZIP completo y abre `PdfManager\Setup.exe` desde la sesión de Windows de la persona que revisará las fichas. **Try with samples** abre la prueba con dos documentos ficticios. Las instrucciones que siguen corresponden a ese paquete.
+Extrae el ZIP completo y abre `PdfManager\Setup.exe` desde la sesión de Windows de la persona que revisará las fichas. **Probar con ejemplos** (**Try with samples** en el ZIP 1.0.0) abre la prueba con dos documentos ficticios. Las instrucciones que siguen corresponden a ese paquete.
 
 ## Probar antes de instalar
 
-1. En **Setup.exe**, selecciona **Try with samples**. Se abren el editor y una carpeta de prueba independiente. El vigilante y el editor se ejecutan con tu usuario.
-2. Espera a que aparezcan los dos escaneos. Arrastra un reverso, comprueba el nombre propuesto y pulsa **Publish final PDF**.
+1. En **Setup.exe**, selecciona **Probar con ejemplos**. Se abren el editor y una carpeta de prueba independiente. El vigilante y el editor se ejecutan con tu usuario.
+2. Espera a que aparezcan los dos escaneos. Arrastra un reverso, comprueba el nombre propuesto y pulsa **Guardar ficha** (**Publish final PDF** en el ZIP 1.0.0).
 3. Abre `Finalizados` en la carpeta de prueba para ver la ficha. En `Procesados` encontrarás los dos PDF que se usaron para crearla.
-4. Para terminar la prueba, abre el menú del icono del editor en el área de notificación y selecciona **Exit**.
+4. Para terminar la prueba, abre el menú del icono del editor en el área de notificación y selecciona **Salir** (**Exit** en el ZIP 1.0.0).
 
 ## Preparar el equipo del escáner
 
@@ -55,7 +65,7 @@ PdfManager/
 
 ## Instalar y conectar el escáner
 
-1. Abre **Setup.exe** desde la sesión del operador, selecciona **Install** y acepta la solicitud de administrador de Windows.
+1. Abre **Setup.exe** desde la sesión del operador, selecciona **Instalar** (**Install** en el ZIP 1.0.0) y acepta la solicitud de administrador de Windows.
 2. Configura la salida PDF del escáner en `C:\EscanerPDF` si Windows está instalado en la unidad C. Para usar otra ubicación, sigue las instrucciones de PowerShell de la sección siguiente.
 3. Escanea los frentes y luego los reversos de una ficha de prueba. Abre PDF Manager desde el icono del área de notificación y comprueba que aparezcan los dos archivos.
 
@@ -71,7 +81,7 @@ powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\
 if ($LASTEXITCODE -eq 0) { Get-Service PdfManager } else { Get-Content -LiteralPath $log -Tail 20 }
 ```
 
-En una instalación correcta, el servicio figura como `Running` (en ejecución). Si `Setup.exe` mostró «exit code 1», ese aviso solo indica que la instalación falló. La última línea del bloque anterior muestra el detalle de PowerShell en caso de error. Si la cuenta remota tiene permisos estándar, un administrador debe ejecutar el bloque desde una sesión elevada.
+En una instalación correcta, el servicio figura como `Running` (en ejecución). Si `Setup.exe` mostró «código de salida 1» o «exit code 1», ese aviso solo indica que la instalación falló. La última línea del bloque anterior muestra el detalle de PowerShell en caso de error. Si la cuenta remota tiene permisos estándar, un administrador debe ejecutar el bloque desde una sesión elevada.
 
 ## Elegir otra carpeta o cuenta
 

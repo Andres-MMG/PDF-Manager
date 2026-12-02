@@ -18,8 +18,8 @@ internal sealed class PageTile : UserControl
         BorderStyle = BorderStyle.FixedSingle;
         Width = Math.Max(120, zoom + 50);
         Height = Math.Max(170, zoom + 105);
-        _caption.Text = $"Page {page.Number}";
-        _side.Text = page.IsBack ? "REVERSE" : "FRONT";
+        _caption.Text = $"Página {page.Number}";
+        _side.Text = page.IsBack ? "REVERSO" : "FRENTE";
         _side.ForeColor = page.IsBack ? Color.FromArgb(105, 65, 162) : Color.FromArgb(31, 87, 154);
         Controls.Add(_preview);
         Controls.Add(_caption);

@@ -14,8 +14,8 @@ internal sealed partial class ReviewForm : Form
     private readonly Label _statusLabel = new() { AutoSize = true };
     private readonly TextBox _outputName = new()
     {
-        Dock = DockStyle.Fill, Enabled = false, AccessibleName = "Final PDF filename",
-        PlaceholderText = "Select the two scans to name the final PDF."
+        Dock = DockStyle.Fill, Enabled = false, AccessibleName = "Nombre del PDF final",
+        PlaceholderText = "Seleccione ambos escaneos para nombrar la ficha."
     };
     private CancellationTokenSource? _nameRead;
     private ScanFile? _nameFront;
@@ -29,11 +29,12 @@ internal sealed partial class ReviewForm : Form
         Padding = new Padding(12),
         BackColor = Color.FromArgb(246, 248, 251),
     };
-    private readonly TrackBar _zoom = new() { Minimum = 70, Maximum = 180, Value = 100, TickFrequency = 10, Width = 150 };
-    private readonly Button _reloadButton = new() { Text = "Refresh", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
-    private readonly Button _swapButton = new() { Text = "Swap", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
-    private readonly Button _undoButton = new() { Text = "Undo order", Enabled = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
-    private readonly Button _publishButton = new() { Text = "Publish final PDF", Enabled = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
+    private int _thumbnailSize;
+    private readonly Button _settingsButton = new() { Text = "Configuración", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
+    private readonly Button _reloadButton = new() { Text = "Actualizar", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
+    private readonly Button _swapButton = new() { Text = "Intercambiar", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
+    private readonly Button _undoButton = new() { Text = "Deshacer movimiento", Enabled = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
+    private readonly Button _publishButton = new() { Text = "Guardar ficha", Enabled = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
     private readonly List<List<PageRef>> _undoHistory = [];
     private readonly List<PageRef> _pageOrder = [];
     private readonly Dictionary<PageRef, Image> _previewCache = [];
@@ -48,16 +49,24 @@ internal sealed partial class ReviewForm : Form
     private PageRef? _draggedPage;
     private Rectangle _insertionMarker;
 
-    public ReviewForm(ScanWorkspace workspace)
+    public event EventHandler? SettingsRequested;
+    public bool HasDraftEdits => _undoHistory.Count > 0 || _nameEdited && _nameFront is not null;
+    public bool CanFollowFolderChange => !_publishing && _draggedPage is null && Volatile.Read(ref _reloadsInProgress) == 0;
+
+    public void NotifyFolderChanged() =>
+        SetStatus("La carpeta vigilada cambió en otra ventana. Puede guardar esta ficha o abrir Configuración para pasar a la carpeta actual.");
+
+    public ReviewForm(ScanWorkspace workspace, int thumbnailSize)
     {
         _workspace = workspace;
+        _thumbnailSize = thumbnailSize;
         _outputName.TextChanged += (_, _) =>
         {
             _nameEdited = true;
             UpdatePublishButton();
         };
         Disposed += (_, _) => _nameRead?.Cancel();
-        Text = "PDF Manager — Scan review";
+        Text = "PDF Manager — Revisión de ficha";
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(920, 640);
         Size = new Size(1180, 780);
@@ -66,14 +75,14 @@ internal sealed partial class ReviewForm : Form
 
         var title = new Label
         {
-            Text = "Scan review",
+            Text = "Revisión de ficha",
             Font = new Font("Segoe UI Semibold", 18F),
             AutoSize = true,
             Margin = new Padding(0, 0, 0, 2),
         };
         var subtitle = new Label
         {
-            Text = "Confirm the two source scans, then place every page in its final reading order.",
+            Text = "Revise ambos escaneos y arrastre cada reverso hasta su posición en la ficha.",
             ForeColor = Color.FromArgb(86, 96, 108),
             AutoSize = true,
         };
@@ -102,7 +111,7 @@ internal sealed partial class ReviewForm : Form
         _reloadButton.Click += async (_, _) => await ReloadAsync();
         _undoButton.Click += (_, _) => UndoOrder();
         _publishButton.Click += async (_, _) => await PublishAsync();
-        _zoom.ValueChanged += (_, _) => RebuildTiles();
+        _settingsButton.Click += (_, _) => SettingsRequested?.Invoke(this, EventArgs.Empty);
         _suggestedPairPicker.SelectedIndexChanged += (_, _) => ApplySelectedSuggestion();
         EnablePageDrop(_pages);
         _pages.Paint += (_, e) => e.Graphics.FillRectangle(Brushes.RoyalBlue, _insertionMarker);
@@ -124,7 +133,7 @@ internal sealed partial class ReviewForm : Form
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
 
-        panel.Controls.Add(new Label { Text = "Front scan", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 6, 8, 6) }, 0, 0);
+        panel.Controls.Add(new Label { Text = "Frentes", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 6, 8, 6) }, 0, 0);
         _frontPicker.Dock = DockStyle.Fill;
         _frontPicker.MinimumSize = new Size(240, 0);
         _backPicker.Dock = DockStyle.Fill;
@@ -135,17 +144,17 @@ internal sealed partial class ReviewForm : Form
         _backPicker.DropDownWidth = 460;
         _suggestedPairPicker.DropDownWidth = 620;
         panel.Controls.Add(_frontPicker, 1, 0);
-        panel.Controls.Add(new Label { Text = "Reverse scan", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(14, 6, 8, 6) }, 2, 0);
+        panel.Controls.Add(new Label { Text = "Reversos", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(14, 6, 8, 6) }, 2, 0);
         panel.Controls.Add(_backPicker, 3, 0);
         panel.Controls.Add(_suggestionLabel, 0, 1);
         panel.SetColumnSpan(_suggestionLabel, 4);
-        panel.Controls.Add(new Label { Text = "Suggested pair", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 6, 8, 6) }, 0, 2);
+        panel.Controls.Add(new Label { Text = "Par sugerido", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 6, 8, 6) }, 0, 2);
         panel.Controls.Add(_suggestedPairPicker, 1, 2);
         panel.SetColumnSpan(_suggestedPairPicker, 3);
         panel.Controls.Add(_statusLabel, 0, 3);
         panel.SetColumnSpan(_statusLabel, 4);
         _statusLabel.ForeColor = Color.FromArgb(86, 96, 108);
-        panel.Controls.Add(new Label { Text = "Final filename (.pdf)", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 4);
+        panel.Controls.Add(new Label { Text = "Nombre de la ficha (.pdf)", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 4);
         panel.Controls.Add(_outputName, 1, 4);
         panel.SetColumnSpan(_outputName, 3);
         return panel;
@@ -164,10 +173,16 @@ internal sealed partial class ReviewForm : Form
         panel.Controls.Add(_reloadButton);
         panel.Controls.Add(_swapButton);
         panel.Controls.Add(_undoButton);
-        panel.Controls.Add(new Label { Text = "Thumbnail size", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(18, 7, 4, 0) });
-        panel.Controls.Add(_zoom);
         panel.Controls.Add(_publishButton);
+        panel.Controls.Add(_settingsButton);
         return panel;
+    }
+
+    public void SetThumbnailSize(int size)
+    {
+        if (_thumbnailSize == size) return;
+        _thumbnailSize = size;
+        RebuildTiles();
     }
 
     public async Task ReloadAsync() => await ReloadAsync(isAutomatic: false);
@@ -180,7 +195,7 @@ internal sealed partial class ReviewForm : Form
         _loadCancellation?.Dispose();
         _loadCancellation = new CancellationTokenSource();
         var cancellation = _loadCancellation.Token;
-        if (!isAutomatic) SetBusy(true, "Refreshing inbox…");
+        if (!isAutomatic) SetBusy(true, "Actualizando la carpeta de escaneos…");
 
         try
         {
@@ -212,12 +227,12 @@ internal sealed partial class ReviewForm : Form
             {
                 var added = scans.Count(scan => !previousScans.Any(previous => SameIdentity(scan, previous)));
                 SetStatus(added > 0
-                    ? $"{added} new scan{(added == 1 ? string.Empty : "s")} ready for review. Your current draft was retained."
-                    : "Inbox updated. Your current draft was retained.");
+                    ? $"Nuevos escaneos disponibles: {added}. Se conservó la ficha en edición."
+                    : "Carpeta actualizada. Se conservó la ficha en edición.");
             }
             else
             {
-                SetStatus(scans.Count == 0 ? "No PDF scans are waiting in the inbox." : $"{scans.Count} scan{(scans.Count == 1 ? string.Empty : "s")} ready for review.");
+                SetStatus(scans.Count == 0 ? "La carpeta de escaneos está vacía." : $"Escaneos disponibles para revisar: {scans.Count}.");
             }
             return true;
         }
@@ -230,11 +245,11 @@ internal sealed partial class ReviewForm : Form
         {
             if (isAutomatic)
             {
-                SetStatus("Inbox update is temporarily unavailable. It will be retried automatically.", isError: true);
+                SetStatus("La carpeta de escaneos no está disponible. Se volverá a intentar automáticamente.", isError: true);
             }
             else
             {
-                ShowError("The inbox could not be refreshed.", exception);
+                ShowError("No se pudo actualizar la carpeta de escaneos. Compruebe que la carpeta esté disponible.", exception);
             }
             return false;
         }
@@ -298,7 +313,7 @@ internal sealed partial class ReviewForm : Form
         var selectedBack = SelectedScan(_backPicker);
         if (selectedFront is not null && selectedBack is not null && !SameScan(selectedFront, selectedBack))
         {
-            _suggestionLabel.Text = "Current source selection retained. Suggested pairs are available below.";
+            _suggestionLabel.Text = "Se conservaron los escaneos seleccionados.";
             _suggestionLabel.ForeColor = Color.FromArgb(86, 96, 108);
         }
         else if (selectedFront is null && selectedBack is null && suggestions.Count == 1 && !suggestions[0].NeedsConfirmation)
@@ -307,17 +322,17 @@ internal sealed partial class ReviewForm : Form
             SelectScan(_frontPicker, pair.Front);
             SelectScan(_backPicker, pair.Back);
             _suggestedPairPicker.SelectedIndex = 0;
-            _suggestionLabel.Text = "Suggested pair selected. Verify it before publishing.";
+            _suggestionLabel.Text = "Se cargaron ambos escaneos. Compruebe que corresponden a la misma ficha.";
             _suggestionLabel.ForeColor = Color.FromArgb(23, 113, 74);
         }
         else if (suggestions.Count > 0)
         {
-            _suggestionLabel.Text = "More than one possible pair was found. Select both source scans explicitly.";
+            _suggestionLabel.Text = "Seleccione los escaneos de frentes y reversos que correspondan a esta ficha.";
             _suggestionLabel.ForeColor = Color.FromArgb(142, 86, 0);
         }
         else
         {
-            _suggestionLabel.Text = "Select the matching front and reverse scans. The same scan cannot be used twice.";
+            _suggestionLabel.Text = "Seleccione un archivo para los frentes y otro para los reversos.";
             _suggestionLabel.ForeColor = Color.FromArgb(86, 96, 108);
         }
     }
@@ -331,7 +346,7 @@ internal sealed partial class ReviewForm : Form
         if (front is not null && back is not null && SameScan(front, back))
         {
             ClearPageOrder(clearPreviews: true);
-            SetStatus("Choose two different source scans.", isError: true);
+            SetStatus("Elija dos archivos distintos para los frentes y los reversos.", isError: true);
             _publishButton.Enabled = false;
             return;
         }
@@ -354,7 +369,7 @@ internal sealed partial class ReviewForm : Form
         }
 
         UpdatePublishButton();
-        SetStatus("Drag thumbnails into the required final reading order.");
+        SetStatus("Arrastre las miniaturas para ordenar las páginas de la ficha.");
         RebuildTiles();
         await StartPreviewLoadAsync(front, back);
     }
@@ -402,7 +417,7 @@ internal sealed partial class ReviewForm : Form
         }
         catch (Exception)
         {
-            SetStatus("Previews are unavailable, but page order can still be reviewed and published.");
+            SetStatus("Las miniaturas no están disponibles. Puede ordenar las páginas por número y guardar la ficha.");
         }
     }
 
@@ -414,7 +429,7 @@ internal sealed partial class ReviewForm : Form
             DisposeTiles();
             foreach (var page in _pageOrder)
             {
-                var tile = new PageTile(page, _zoom.Value)
+                var tile = new PageTile(page, _thumbnailSize)
                 {
                     Margin = new Padding(8),
                 };
@@ -440,7 +455,7 @@ internal sealed partial class ReviewForm : Form
             try
             {
                 using var preview = tile.CreateDragImage(out var cursorOffset);
-                tile.DoDragDrop(new DataObject(DataFormats.UnicodeText, "PDF Manager page"), DragDropEffects.Move,
+                tile.DoDragDrop(new DataObject(DataFormats.UnicodeText, "Página de PDF Manager"), DragDropEffects.Move,
                     preview, cursorOffset, useDefaultDragImage: false);
             }
             finally
@@ -530,7 +545,7 @@ internal sealed partial class ReviewForm : Form
         var back = SelectedScan(_backPicker);
         if (front is null || back is null || SameScan(front, back))
         {
-            SetStatus("Select two different source scans before publishing.", isError: true);
+            SetStatus("Seleccione dos escaneos distintos antes de guardar la ficha.", isError: true);
             return;
         }
 
@@ -539,26 +554,26 @@ internal sealed partial class ReviewForm : Form
             outputName = outputName[..^4].TrimEnd();
         if (outputName.Length == 0)
         {
-            SetStatus("Enter the final filename before publishing.", isError: true);
+            SetStatus("Escriba el nombre de la ficha antes de guardarla.", isError: true);
             _outputName.Focus();
             return;
         }
         _publishing = true;
-        SetBusy(true, "Publishing final PDF…");
+        SetBusy(true, "Guardando la ficha…");
         try
         {
             var pages = _pageOrder.ToArray();
             var output = await Task.Run(() => Publication.Finish(_workspace, front, back, pages, outputName));
             await ReloadAsync();
-            SetStatus($"Published {Path.GetFileName(output)}. Both scans were moved to Procesados.");
+            SetStatus($"Se guardó «{Path.GetFileName(output)}». Ambos escaneos se trasladaron a Procesados.");
         }
         catch (ArgumentException exception) when (exception.ParamName == "outputBaseName")
         {
-            SetStatus("Choose a valid Windows filename without slashes or reserved characters.", isError: true);
+            SetStatus("Escriba un nombre válido para Windows, sin barras ni caracteres reservados.", isError: true);
         }
         catch (Exception exception)
         {
-            ShowError("Publication did not complete. Review the inbox and Procesados folders before trying again.", exception);
+            ShowError("No se pudo terminar de guardar la ficha. Revise las carpetas de escaneos, Finalizados y Procesados antes de volver a intentarlo.", exception);
         }
         finally
         {
@@ -571,6 +586,7 @@ internal sealed partial class ReviewForm : Form
     {
         UseWaitCursor = busy;
         _reloadButton.Enabled = !busy;
+        _settingsButton.Enabled = !busy;
         _frontPicker.Enabled = !busy;
         _backPicker.Enabled = !busy;
         _swapButton.Enabled = !busy;
@@ -597,8 +613,8 @@ internal sealed partial class ReviewForm : Form
         _nameEdited = false;
         _outputName.Enabled = front is not null && !_publishing;
         _outputName.PlaceholderText = front is null
-            ? "Select the two scans to name the final PDF."
-            : "Reading the name on page 1… You can also type it here.";
+            ? "Seleccione ambos escaneos para nombrar la ficha."
+            : "Leyendo el nombre de la primera página… También puede escribirlo aquí.";
         if (front is not null)
         {
             _nameRead = new CancellationTokenSource();
@@ -623,9 +639,12 @@ internal sealed partial class ReviewForm : Form
                 if (_nameRead == read) _nameRead = null;
             }
             if (read.IsCancellationRequested || IsDisposed || Disposing || !SameIdentity(_nameFront, front)) return;
-            _outputName.PlaceholderText = "Enter the name shown on page 1.";
+            _outputName.PlaceholderText = "Escriba el nombre que figura en la primera página.";
             if (!_nameEdited && !string.IsNullOrWhiteSpace(suggestion))
+            {
                 _outputName.Text = suggestion;
+                _nameEdited = false;
+            }
         }
     }
 
@@ -638,7 +657,9 @@ internal sealed partial class ReviewForm : Form
     private void ShowError(string message, Exception exception)
     {
         SetStatus(message, isError: true);
-        MessageBox.Show(this, $"{message}\n\n{exception.Message}", "PDF Manager", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        MessageBox.Show(this, exception is UnauthorizedAccessException
+            ? $"{message}\n\nCompruebe sus permisos de acceso a la carpeta."
+            : $"{message}\n\nCódigo de error: 0x{exception.HResult:X8}.", "PDF Manager", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
     private static ScanFile? SelectedScan(ComboBox picker) => picker.SelectedItem as ScanFile;
@@ -737,12 +758,12 @@ internal sealed partial class ReviewForm : Form
                 image.Dispose();
                 return;
             }
-            using var preview = new PagePreviewForm(image, $"{(page.IsBack ? "Reverse" : "Front")} — page {page.Number}");
+            using var preview = new PagePreviewForm(image, $"{(page.IsBack ? "Reverso" : "Frente")} — página {page.Number}");
             preview.ShowDialog(this);
         }
         catch (Exception exception)
         {
-            ShowError("This page could not be rendered for inspection.", exception);
+            ShowError("No se pudo abrir esta página. Compruebe que el PDF siga en la carpeta de escaneos y vuelva a intentarlo.", exception);
         }
         finally
         {
@@ -754,6 +775,9 @@ internal sealed partial class ReviewForm : Form
     {
         if (disposing)
         {
+            _loadCancellation?.Cancel();
+            _loadCancellation?.Dispose();
+            _loadCancellation = null;
             CancelPreviewLoad();
             foreach (var image in _previewCache.Values) image.Dispose();
             _previewCache.Clear();

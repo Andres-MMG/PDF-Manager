@@ -67,7 +67,7 @@ internal static class PdfThumbnailRenderer
     {
         if (pageIndex < 0 || (uint)pageIndex >= document.PageCount)
         {
-            throw new InvalidDataException("The selected scan reports an invalid page number.");
+            throw new InvalidDataException("El número de página está fuera de los límites del escaneo seleccionado.");
         }
         using var page = document.GetPage((uint)pageIndex);
         using var stream = new InMemoryRandomAccessStream();

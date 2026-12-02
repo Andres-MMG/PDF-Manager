@@ -2,6 +2,8 @@
 
 [Español](installation.md)
 
+The download link points to published version 1.0.0. Folder settings and the Spanish editor labels below apply to local version 1.0.2.
+
 ## Install the Windows x64 MSI
 
 Open the MSI from the scanner operator's session and follow the Spanish wizard. The package includes .NET, the automatic Windows service and the editor. Point the scanner at `C:\EscanerPDF` when Windows is on drive C. Open **PDF Manager** from Start. The operator's tray icon appears at subsequent sign-ins. [Download the offline MSI](https://github.com/Andres-MMG/PDF-Manager/releases/download/v1.0.0/PDF-Manager-1.0.0-win-x64.msi)
@@ -13,6 +15,14 @@ msiexec.exe /i "PDF-Manager-1.0.0-win-x64.msi" /qn /norestart /L*v "$env:TEMP\PD
 ```
 
 If installing under a deployment account, add `OPERATOR_SID=S-1-…` with the actual operator's SID. Run `whoami /user` in the operator's session to obtain it. Remove the MSI from **Settings → Apps → Installed apps**. Patient records and source scans are retained. If the ZIP version already registered the service, uninstall that version before switching. Check any custom scanner path before migrating. The MSI uses `EscanerPDF` on the Windows drive.
+
+## Select the watched folder in version 1.0.2
+
+1. In the editor, open **Configuración**. **Carpeta vigilada** displays the current inbox. Copy both PDFs there and point the scanner's output to that same path.
+2. To switch locations, click **Examinar…**, select a dedicated local folder, then click **Guardar**. In an installation, the Windows service watches the folder for the workstation and Windows may request administrator approval. In a trial, the choice applies to that trial's watcher under the current user account.
+3. Existing scans and their `Finalizados` and `Procesados` folders remain at the previous location. Save edits to the current record before switching. You can return to the previous folder to finish pending scans.
+
+**Tamaño de las miniaturas** sets the thumbnail size for the current user. To inspect the original page, double-click its thumbnail, then use **Acercar**, **Alejar** or **Ajustar a la ventana**. Hold the left mouse button and drag an enlarged page to pan.
 
 ## ZIP package and sample trial
 
@@ -40,7 +50,7 @@ The service is a boot-started `LocalService` process. The desktop executable run
 
 ## Try on this PC
 
-Open **Setup.exe** and choose the sample trial. This opens a separate inbox and starts the packaged editor and watcher as the current user. The two fictitious PDFs are copied into that trial. Check the suggested name, drag a reverse page and publish. Look in the trial inbox's `Finalizados` and `Procesados` folders for the results. To end the trial, choose **Exit** from the trial editor's notification-area menu.
+Open **Setup.exe** and choose **Probar con ejemplos** (**Try with samples** in the 1.0.0 ZIP). This opens a separate inbox and starts the packaged editor and watcher as the current user. The two fictitious PDFs are copied into that trial. Check the suggested name, drag a reverse page and click **Guardar ficha** (**Publish final PDF** in the 1.0.0 ZIP). Look in the trial inbox's `Finalizados` and `Procesados` folders for the results. To end the trial, choose **Salir** (**Exit** in the 1.0.0 ZIP) from the trial editor's notification-area menu.
 
 ## Install
 
@@ -52,9 +62,9 @@ powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\
 if ($LASTEXITCODE -eq 0) { Get-Service PdfManager } else { Get-Content -LiteralPath $log -Tail 20 }
 ```
 
-The service should be `Running` after installation. If Setup displayed “exit code 1”, the log from this command gives the underlying PowerShell error. A standard user needs an administrator to run the deployment from an elevated session.
+The service should be `Running` after installation. If Setup displayed “código de salida 1” or “exit code 1”, the log from this command gives the underlying PowerShell error. A standard user needs an administrator to run the deployment from an elevated session.
 
-On the target PC, open **Setup.exe** from the scanner operator's Windows session. Choose **Install** and approve Windows' administrator prompt. The default inbox is `C:\EscanerPDF` on a system with Windows on C:. Point the scanner's PDF output there. The service starts automatically at boot and the tray icon opens for the operator after installation and on subsequent sign-ins.
+On the target PC, open **Setup.exe** from the scanner operator's Windows session. Choose **Instalar** (**Install** in the 1.0.0 ZIP) and approve Windows' administrator prompt. The default inbox is `C:\EscanerPDF` on a system with Windows on C:. Point the scanner's PDF output there. The service starts automatically at boot and the tray icon opens for the operator after installation and on subsequent sign-ins.
 
 To choose a different dedicated inbox, run PowerShell as Administrator from the extracted package root:
 
