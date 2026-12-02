@@ -11,7 +11,7 @@ Abre el archivo con doble clic para instalar el servicio y el editor. El asisten
 ## Cómo preparar la ficha en el escáner
 
 1. Coloca **la fotocopia legible del frente de la cédula de identidad chilena del paciente como primera hoja**. El editor lee esa página para sugerir el nombre del PDF final. La persona que revisa la ficha puede corregirlo antes de guardar.
-2. Escanea los frentes de toda la ficha en una primera pasada. Luego separa las hojas impresas por ambos lados y escanea solo sus reversos en una segunda pasada. Guarda ambos PDF en la carpeta de entrada con nombres distintos que compartan una base.
+2. Escanea los frentes de toda la ficha en una primera pasada. Luego separa las hojas impresas por ambos lados y escanea solo sus reversos en una segunda pasada. Guarda las dos pasadas como PDF distintos en la carpeta de entrada. Puedes conservar los nombres con fecha y hora que genera el escáner.
 3. En el editor, arrastra cada reverso detrás de su propio frente. Por ejemplo, si solo las hojas 2 y 5 tienen reverso, inserta el primero después del frente 2 y el segundo después del frente 5.
 
 ## Requisitos que dieron origen al programa
@@ -33,7 +33,7 @@ Para pasar de la prueba al uso con el escáner, instala el MSI enlazado al princ
 
 1. Configura el escáner para guardar ambas pasadas como archivos distintos en la misma carpeta de entrada, por ejemplo `Ficha-123.pdf` y `Ficha-123 (1).pdf`. Si la segunda pasada sobrescribe la primera, se pierde el primer escaneo.
 2. Abre el editor desde el icono del área de notificación de Windows. Los PDF aparecen automáticamente cuando termina la copia. Si llegan otros escaneos mientras ordenas una ficha, el editor conserva la selección y el orden que ya tienes.
-3. Comprueba que los dos PDF correspondan al mismo paciente. El editor sugiere parejas cuando los nombres comparten una base, como `Ficha-123_001.pdf` y `Ficha-123_002.pdf`. Revisa **Front scan** (frentes) y **Reverse scan** (reversos). Si el archivo de mayor tamaño y el primero escaneado son distintos, confirma cuál contiene los frentes. También puedes seleccionar la pareja manualmente.
+3. Si solo hay dos PDF y sus nombres indican minutos consecutivos (por ejemplo, `202601151030.pdf` y `202601151031.pdf`), el editor los carga automáticamente cuando la primera pasada tiene más páginas y pesa más. Puedes copiarlos en cualquier orden. El editor también reconoce sufijos como `Ficha-123_001.pdf` y `Ficha-123_002.pdf`. Comprueba que ambas pasadas correspondan al mismo paciente. Si el orden es ambiguo, selecciona **Front scan** (frentes) y **Reverse scan** (reversos).
 4. Arrastra cada reverso. Una miniatura semitransparente sigue el cursor y la línea azul indica la posición final. Puedes soltar la página en el espacio entre dos hojas o en la mitad izquierda o derecha de una miniatura para insertarla antes o después.
 5. Revisa **Final filename (.pdf)**. El editor intenta leer los nombres y apellidos de la cédula de identidad chilena en la primera página del escaneo de frentes. Si la copia es poco legible, puedes corregir o escribir el nombre.
 6. Pulsa **Publish final PDF**. Si ya existe una ficha con ese nombre, el programa añade un número al nuevo archivo. El servicio vigila la carpeta de entrada aunque cierres la ventana del editor.

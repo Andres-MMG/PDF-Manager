@@ -266,6 +266,7 @@ internal sealed partial class ReviewForm : Form
             }
             SelectScan(_frontPicker, previousFront);
             SelectScan(_backPicker, previousBack);
+            ApplySuggestion();
         }
         finally
         {
@@ -273,14 +274,11 @@ internal sealed partial class ReviewForm : Form
             _backPicker.EndUpdate();
             _settingSourcePickers = false;
         }
-
-        ApplySuggestion();
     }
 
     private void ApplySuggestion()
     {
         var suggestions = ScanCatalog.SuggestPairs(_scans);
-        _settingSourcePickers = true;
         _suggestedPairPicker.BeginUpdate();
         try
         {
@@ -294,7 +292,6 @@ internal sealed partial class ReviewForm : Form
         finally
         {
             _suggestedPairPicker.EndUpdate();
-            _settingSourcePickers = false;
         }
 
         var selectedFront = SelectedScan(_frontPicker);

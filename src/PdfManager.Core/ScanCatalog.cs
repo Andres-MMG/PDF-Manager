@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using Dapper;
@@ -126,8 +127,20 @@ public sealed partial class ScanCatalog
 
     public static IReadOnlyList<ScanPair> SuggestPairs(IEnumerable<ScanFile> scans)
     {
+        var inbox = scans as IReadOnlyList<ScanFile> ?? scans.ToList();
+        if (inbox is [var first, var second])
+        {
+            var (front, back) = first.Length > second.Length ? (first, second) : (second, first);
+            if (front.Length > back.Length && front.PageCount > back.PageCount &&
+                TryReadScannerTime(front, out var frontTime) && TryReadScannerTime(back, out var backTime) &&
+                backTime - frontTime == TimeSpan.FromMinutes(1))
+            {
+                return [new ScanPair(front, back, false)];
+            }
+        }
+
         var pairs = new List<ScanPair>();
-        foreach (var group in scans.GroupBy(scan => CopySuffix().Replace(Path.GetFileNameWithoutExtension(scan.Name), ""), StringComparer.OrdinalIgnoreCase))
+        foreach (var group in inbox.GroupBy(scan => CopySuffix().Replace(Path.GetFileNameWithoutExtension(scan.Name), ""), StringComparer.OrdinalIgnoreCase))
         {
             var candidates = group.OrderByDescending(scan => scan.Length).ThenBy(scan => scan.CreatedTicks)
                 .ThenBy(scan => scan.Name, StringComparer.OrdinalIgnoreCase).ToArray();
@@ -138,6 +151,10 @@ public sealed partial class ScanCatalog
         }
         return pairs;
     }
+
+    private static bool TryReadScannerTime(ScanFile scan, out DateTime timestamp) =>
+        DateTime.TryParseExact(Path.GetFileNameWithoutExtension(scan.Name), "yyyyMMddHHmm",
+            CultureInfo.InvariantCulture, DateTimeStyles.None, out timestamp);
 
     [GeneratedRegex(@"(?:\s*\([0-9]{1,3}\)|_[0-9]{1,3})$")]
     private static partial Regex CopySuffix();
