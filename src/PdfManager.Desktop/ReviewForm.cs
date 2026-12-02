@@ -162,19 +162,24 @@ internal sealed partial class ReviewForm : Form
 
     private Control BuildToolsPanel()
     {
+        CommandIcons.Style(_reloadButton, CommandIcons.Refresh);
+        CommandIcons.Style(_swapButton, CommandIcons.Swap);
+        CommandIcons.Style(_undoButton, CommandIcons.Undo);
+        CommandIcons.Style(_settingsButton, CommandIcons.Settings);
+        CommandIcons.Style(_publishButton, CommandIcons.Save, primary: true);
         var panel = new FlowLayoutPanel
         {
             Dock = DockStyle.Top,
-            AutoSize = false,
-            Height = 40,
-            Padding = new Padding(0, 0, 0, 8),
-            WrapContents = false,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Padding = new Padding(0, 3, 0, 8),
+            WrapContents = true,
         };
         panel.Controls.Add(_reloadButton);
         panel.Controls.Add(_swapButton);
         panel.Controls.Add(_undoButton);
-        panel.Controls.Add(_publishButton);
         panel.Controls.Add(_settingsButton);
+        panel.Controls.Add(_publishButton);
         return panel;
     }
 

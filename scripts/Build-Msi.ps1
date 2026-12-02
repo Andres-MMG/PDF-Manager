@@ -4,7 +4,7 @@ param(
     [Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$OutputPath,
     [string]$WixPath,
     [string]$UiExtension,
-    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$ProductVersion = '1.0.0'
+    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$ProductVersion = '1.0.2'
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'

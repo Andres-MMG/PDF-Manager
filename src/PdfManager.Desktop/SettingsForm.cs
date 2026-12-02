@@ -38,6 +38,8 @@ internal sealed class SettingsForm : Form
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         for (var row = 0; row < grid.RowCount; row++) grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         var browse = new Button { Text = "Examinar…", AutoSize = true, Anchor = AnchorStyles.Right };
+        CommandIcons.Style(browse, CommandIcons.Folder);
+        CommandIcons.Style(_save, CommandIcons.Save, primary: true);
         browse.Click += (_, _) => Browse();
         _folder.Text = folder;
         var caption = new Label { Text = "Carpeta vigilada", AutoSize = true };

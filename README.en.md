@@ -4,9 +4,9 @@
 
 PDF Manager was developed for the team that digitizes patient records at Clínica Apoquindo (Clínicas Planas). It combines two scanner passes into one PDF and lets the operator restore the original paper order.
 
-**[Download the offline Windows x64 installer (.msi)](https://github.com/Andres-MMG/PDF-Manager/releases/download/v1.0.0/PDF-Manager-1.0.0-win-x64.msi)**. Open the MSI to install the service and editor. The wizard is in Spanish. [Unattended installation and removal](docs/installation.en.md)
+**[Download the offline Windows x64 installer (.msi)](https://github.com/Andres-MMG/PDF-Manager/releases/download/v1.0.2/PDF-Manager-1.0.2-win-x64.msi)**. Open the MSI to install the service and editor. The wizard is in Spanish. [Unattended installation and removal](docs/installation.en.md)
 
-Download links point to published version 1.0.0. The Spanish editor, configurable inbox and zoomable page viewer described below are part of local version 1.0.2.
+Version 1.0.2 includes the Spanish editor. Its toolbar pairs icons with text and highlights **Guardar ficha**. In the viewer, open the zoom percentage to choose an exact magnification.
 
 ## Prepare the paper record
 

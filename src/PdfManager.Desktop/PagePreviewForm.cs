@@ -10,7 +10,11 @@ internal sealed class PagePreviewForm : Form
     private readonly PageCanvas _canvas = new();
     private readonly ToolStripButton _zoomOut = new("Alejar");
     private readonly ToolStripButton _zoomIn = new("Acercar");
-    private readonly ToolStripLabel _percentage = new() { AccessibleName = "Nivel de zoom" };
+    private readonly ToolStripDropDownButton _percentage = new()
+    {
+        AccessibleName = "Nivel de zoom", DisplayStyle = ToolStripItemDisplayStyle.Text,
+        ToolTipText = "Seleccionar un porcentaje de zoom"
+    };
     private Point? _dragPoint;
 
     public PagePreviewForm(Image image, string title)
@@ -25,6 +29,16 @@ internal sealed class PagePreviewForm : Form
         var toolbar = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Dock = DockStyle.Top, AccessibleName = "Controles del visor" };
         var fit = new ToolStripButton("Ajustar a la ventana");
         var actual = new ToolStripButton("Tamaño real") { ToolTipText = "Mostrar al 100 %" };
+        CommandIcons.Style(toolbar, _zoomOut, CommandIcons.ZoomOut);
+        CommandIcons.Style(toolbar, _zoomIn, CommandIcons.ZoomIn);
+        CommandIcons.Style(toolbar, fit, CommandIcons.Fit);
+        CommandIcons.Style(toolbar, actual, CommandIcons.ActualSize);
+        foreach (int percent in new[] { 25, 50, 75, 100, 150, 200, 400 })
+        {
+            var item = new ToolStripMenuItem($"{percent} %") { Tag = percent };
+            item.Click += (_, _) => ZoomTo(percent / 100d, CanvasCenter);
+            _percentage.DropDownItems.Add(item);
+        }
         _zoomOut.Click += (_, _) => ZoomTo(_view.Zoom / ZoomStep, CanvasCenter);
         _zoomIn.Click += (_, _) => ZoomTo(_view.Zoom * ZoomStep, CanvasCenter);
         fit.Click += (_, _) => { _view.Fit(); UpdateView(); };
@@ -80,6 +94,8 @@ internal sealed class PagePreviewForm : Form
         _zoomOut.Enabled = _view.Zoom > PreviewViewport.MinimumZoom;
         _zoomIn.Enabled = _view.Zoom < PreviewViewport.MaximumZoom;
         _percentage.Text = $"{_view.Zoom * 100:0} %";
+        foreach (ToolStripMenuItem item in _percentage.DropDownItems)
+            item.Checked = Math.Abs(_view.Zoom * 100 - (int)item.Tag!) < 0.01;
         if (_dragPoint is null) _canvas.Cursor = _view.CanPan ? Cursors.Hand : Cursors.Default;
         _canvas.Invalidate();
     }

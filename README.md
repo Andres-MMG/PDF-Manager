@@ -4,11 +4,11 @@
 
 PDF Manager se desarrolló para el equipo de Clínica Apoquindo (Clínicas Planas) que digitaliza fichas de pacientes en Windows. Reúne los frentes y reversos escaneados en dos pasadas y permite guardar una sola ficha con las páginas en el orden que tenían en papel.
 
-**[Descargar el instalador de PDF Manager para Windows 11 de 64 bits (.msi)](https://github.com/Andres-MMG/PDF-Manager/releases/download/v1.0.0/PDF-Manager-1.0.0-win-x64.msi)**
+**[Descargar el instalador de PDF Manager para Windows 11 de 64 bits (.msi)](https://github.com/Andres-MMG/PDF-Manager/releases/download/v1.0.2/PDF-Manager-1.0.2-win-x64.msi)**
 
 Abre el archivo con doble clic para instalar el servicio y el editor. El asistente está en español e incluye .NET. En un equipo con Windows en la unidad C, configura el escáner para guardar los PDF en `C:\EscanerPDF`. [Instalación silenciosa y desinstalación](docs/installation.md)
 
-Los enlaces de descarga corresponden a la versión publicada 1.0.0. El editor en español, la selección de carpeta y el visor con zoom se describen para la versión local 1.0.2.
+La versión 1.0.2 incluye el editor en español. La barra de acciones combina iconos con texto y destaca **Guardar ficha**. En el visor, abre el porcentaje de zoom para elegir una ampliación exacta.
 
 ## Cómo preparar la ficha en el escáner
 
